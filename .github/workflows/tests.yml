@@ -8,7 +8,7 @@ on:
 
 jobs:
   quality:
-    name: Lint & Type Check
+    name: Lint, Format, Type Check & Build
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
@@ -19,10 +19,14 @@ jobs:
         run: |
           python -m pip install --upgrade pip
           pip install -e ".[dev]"
-      - name: Run Ruff
-        run: ruff check src/ tests/
-      - name: Run Mypy
-        run: mypy src/
+      - name: Ruff Lint
+        run: ruff check src/ tests/ control_center_server.py method_detector.py workflow_builder/
+      - name: Ruff Format Check
+        run: ruff format --check src/ tests/ control_center_server.py method_detector.py workflow_builder/
+      - name: Mypy Type Check
+        run: mypy src/ method_detector.py control_center_server.py workflow_builder/ --ignore-missing-imports
+      - name: Build Package
+        run: python -m build
 
   test:
     name: Test Python ${{ matrix.python-version }}
@@ -40,6 +44,7 @@ jobs:
         run: |
           python -m pip install --upgrade pip
           pip install -e ".[dev]"
-      - name: Run Pytest with Coverage
-        run: pytest --cov=src/self_healing_api --cov-report=term-missing
-
+      - name: Run Core Pytest Suite with Branch Coverage
+        run: pytest --cov=src/self_healing_api --cov-branch --cov-report=term-missing
+      - name: Run Isolated Workflow Builder Tests
+        run: pytest workflow_builder/tests/test_workflow_builder.py -v
