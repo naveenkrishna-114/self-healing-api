@@ -222,13 +222,11 @@ python -m build --no-isolation
 
 ## Deploy Your Own Live Instance
 
-[![Deploy to Render](https://render.com/images/deploy-to-render-button.svg)](https://render.com/deploy?repo=https://github.com/naveenkrishna-114/self-healing-api)
+Create a Python **Web Service** using [render.yaml](render.yaml) (or any compatible host) with:
 
-1. Click **Deploy to Render** above (reads [render.yaml](render.yaml) with `plan: free`, `healthCheckPath: /api/health`).
-2. Or manually create a Python **Web Service** with:
-   - **Build Command:** `pip install -r requirements.txt`
-   - **Start Command:** `python control_center_server.py`
-   - **Env Var:** `PYTHON_VERSION=3.12.7`
+- **Build Command:** `pip install -r requirements.txt`
+- **Start Command:** `python control_center_server.py`
+- **Env Var:** `PYTHON_VERSION=3.12.7`
 
 ---
 
