@@ -86,47 +86,57 @@ class TestCompatibilityEngine:
     def test_transform_edge_cases(self) -> None:
         engine = CompatibilityEngine()
         # rename when field is absent
-        engine.add_rule(MappingRule(
-            rule_id="r1", source_field="absent", target_field="target", action="rename"
-        ))
+        engine.add_rule(
+            MappingRule(rule_id="r1", source_field="absent", target_field="target", action="rename")
+        )
         # default when target is already present
-        engine.add_rule(MappingRule(
-            rule_id="r2",
-            source_field="",
-            target_field="existing",
-            default_value="new",
-            action="default",
-        ))
+        engine.add_rule(
+            MappingRule(
+                rule_id="r2",
+                source_field="",
+                target_field="existing",
+                default_value="new",
+                action="default",
+            )
+        )
         # type_cast when field is absent
-        engine.add_rule(MappingRule(
-            rule_id="r3",
-            source_field="absent2",
-            target_field="",
-            action="type_cast",
-            target_type="int",
-        ))
+        engine.add_rule(
+            MappingRule(
+                rule_id="r3",
+                source_field="absent2",
+                target_field="",
+                action="type_cast",
+                target_type="int",
+            )
+        )
         # type_cast to float and str
-        engine.add_rule(MappingRule(
-            rule_id="r4",
-            source_field="num_str",
-            target_field="",
-            action="type_cast",
-            target_type="float",
-        ))
-        engine.add_rule(MappingRule(
-            rule_id="r5",
-            source_field="num_val",
-            target_field="",
-            action="type_cast",
-            target_type="str",
-        ))
+        engine.add_rule(
+            MappingRule(
+                rule_id="r4",
+                source_field="num_str",
+                target_field="",
+                action="type_cast",
+                target_type="float",
+            )
+        )
+        engine.add_rule(
+            MappingRule(
+                rule_id="r5",
+                source_field="num_val",
+                target_field="",
+                action="type_cast",
+                target_type="str",
+            )
+        )
         # remove action
-        engine.add_rule(MappingRule(
-            rule_id="r6",
-            source_field="to_remove",
-            target_field="",
-            action="remove",
-        ))
+        engine.add_rule(
+            MappingRule(
+                rule_id="r6",
+                source_field="to_remove",
+                target_field="",
+                action="remove",
+            )
+        )
         # type cast with unsupported type or custom action
         custom_rule = MappingRule(
             rule_id="r7",
@@ -144,13 +154,15 @@ class TestCompatibilityEngine:
         )
         engine._rules.append(noop_rule)
 
-        res = engine.transform({
-            "existing": "orig",
-            "num_str": "3.14",
-            "num_val": 42,
-            "to_remove": "bye",
-            "dummy": "val",
-        })
+        res = engine.transform(
+            {
+                "existing": "orig",
+                "num_str": "3.14",
+                "num_val": 42,
+                "to_remove": "bye",
+                "dummy": "val",
+            }
+        )
         assert res["existing"] == "orig"
         assert res["num_str"] == 3.14
         assert res["num_val"] == "42"

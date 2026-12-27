@@ -1,6 +1,7 @@
 """
 state.py — CircuitState enum for the circuit breaker state machine.
 """
+
 from __future__ import annotations
 
 from enum import Enum, auto
@@ -17,6 +18,7 @@ class CircuitState(Enum):
                to test if the service has recovered. Success → CLOSED,
                failure → OPEN (reset recovery timer).
     """
+
     CLOSED = auto()
     OPEN = auto()
     HALF_OPEN = auto()

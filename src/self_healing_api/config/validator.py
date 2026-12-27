@@ -105,26 +105,18 @@ class ConfigValidator:
             if not isinstance(url, str):
                 errors.append(f"ClientConfig URL: must be a string, got {type(url).__name__!r}")
             elif not url.startswith(("http://", "https://")):
-                errors.append(
-                    f"ClientConfig URL {url!r}: must start with 'http://' or 'https://'"
-                )
+                errors.append(f"ClientConfig URL {url!r}: must start with 'http://' or 'https://'")
         return errors
 
     def _validate_timeout(self, cfg: TimeoutConfig) -> list[str]:
         errors: list[str] = []
 
         if not isinstance(cfg.connect, (int, float)) or cfg.connect <= 0:
-            errors.append(
-                f"TimeoutConfig.connect: must be a positive number, got {cfg.connect!r}"
-            )
+            errors.append(f"TimeoutConfig.connect: must be a positive number, got {cfg.connect!r}")
         if not isinstance(cfg.read, (int, float)) or cfg.read <= 0:
-            errors.append(
-                f"TimeoutConfig.read: must be a positive number, got {cfg.read!r}"
-            )
+            errors.append(f"TimeoutConfig.read: must be a positive number, got {cfg.read!r}")
         if not isinstance(cfg.total, (int, float)) or cfg.total <= 0:
-            errors.append(
-                f"TimeoutConfig.total: must be a positive number, got {cfg.total!r}"
-            )
+            errors.append(f"TimeoutConfig.total: must be a positive number, got {cfg.total!r}")
         if (
             isinstance(cfg.connect, (int, float))
             and isinstance(cfg.total, (int, float))
@@ -189,18 +181,14 @@ class ConfigValidator:
                 f"CircuitBreakerConfig.success_threshold: must be integer >= 1, "
                 f"got {cfg.success_threshold!r}"
             )
-        if (
-            not isinstance(cfg.recovery_timeout, (int, float))
-            or cfg.recovery_timeout <= 0
-        ):
+        if not isinstance(cfg.recovery_timeout, (int, float)) or cfg.recovery_timeout <= 0:
             errors.append(
                 f"CircuitBreakerConfig.recovery_timeout: must be positive number, "
                 f"got {cfg.recovery_timeout!r}"
             )
         if not isinstance(cfg.window_size, int) or cfg.window_size < 1:
             errors.append(
-                f"CircuitBreakerConfig.window_size: must be integer >= 1, "
-                f"got {cfg.window_size!r}"
+                f"CircuitBreakerConfig.window_size: must be integer >= 1, got {cfg.window_size!r}"
             )
         return errors
 
@@ -219,8 +207,7 @@ class ConfigValidator:
             )
         if not isinstance(cfg.check_interval, (int, float)) or cfg.check_interval <= 0:
             errors.append(
-                f"HealthConfig.check_interval: must be positive number, "
-                f"got {cfg.check_interval!r}"
+                f"HealthConfig.check_interval: must be positive number, got {cfg.check_interval!r}"
             )
         return errors
 
@@ -235,10 +222,7 @@ class ConfigValidator:
 
     def _validate_rate_limit(self, cfg: RateLimitConfig) -> list[str]:
         errors: list[str] = []
-        if (
-            not isinstance(cfg.max_retry_after_wait, (int, float))
-            or cfg.max_retry_after_wait <= 0
-        ):
+        if not isinstance(cfg.max_retry_after_wait, (int, float)) or cfg.max_retry_after_wait <= 0:
             errors.append(
                 f"RateLimitConfig.max_retry_after_wait: must be positive number, "
                 f"got {cfg.max_retry_after_wait!r}"

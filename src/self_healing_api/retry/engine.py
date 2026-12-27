@@ -16,6 +16,7 @@ The engine:
 The engine never sleeps — the caller (SelfHealingClient) does the waiting.
 This keeps the engine fully synchronous and testable without time.sleep().
 """
+
 from __future__ import annotations
 
 import time

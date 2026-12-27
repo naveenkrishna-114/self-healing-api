@@ -41,9 +41,7 @@ class ErrorClassifier:
     """
 
     # Default retryable 5xx codes — can be overridden via constructor.
-    DEFAULT_RETRYABLE_STATUS_CODES: frozenset[int] = frozenset(
-        {500, 502, 503, 504}
-    )
+    DEFAULT_RETRYABLE_STATUS_CODES: frozenset[int] = frozenset({500, 502, 503, 504})
 
     def __init__(
         self,

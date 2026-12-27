@@ -1,0 +1,11 @@
+services:
+  - type: web
+    name: self-healing-api-mesh
+    runtime: python
+    buildCommand: pip install -r requirements.txt
+    startCommand: python control_center_server.py
+    healthCheckPath: /api/health
+    autoDeploy: true
+    envVars:
+      - key: PYTHON_VERSION
+        value: "3.12.7"

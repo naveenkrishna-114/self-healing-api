@@ -11,6 +11,15 @@ Safety guarantees
 - Sliding window prevents stale open states from old failures.
 - Clock is injected for deterministic testing (no real time.time calls).
 
+Multi-process and multi-worker deployment notes
+------------------------------------------------
+Circuit breaker state is held strictly in-memory per Python process.
+In multi-worker environments (e.g., Gunicorn or Uvicorn with multiple worker processes),
+each worker process maintains its own independent CircuitBreaker state machine.
+There is no cross-process state synchronization out of the box. Failure counts and
+cooldown transitions are tracked independently per worker unless an external shared
+state store (such as Redis) is introduced.
+
 Algorithm
 ---------
 CLOSED:
@@ -26,6 +35,7 @@ HALF_OPEN:
     If all succeed → CLOSED.
     If any fail → OPEN (reset recovery timer).
 """
+
 from __future__ import annotations
 
 import threading
@@ -75,8 +85,9 @@ class CircuitBreaker:
 
         self._state: CircuitState = CircuitState.CLOSED
         self._window: deque[bool] = deque(maxlen=config.window_size)
-        self._open_at: float = 0.0          # monotonic time when circuit opened
+        self._open_at: float = 0.0  # monotonic time when circuit opened
         self._half_open_successes: int = 0  # probe successes in HALF_OPEN
+        self._consecutive_failures: int = 0  # consecutive failures since last success
 
     # ── Public interface ──────────────────────────────────────────────────────
 
@@ -86,6 +97,12 @@ class CircuitBreaker:
         with self._lock:
             self._maybe_transition_to_half_open()
             return self._state
+
+    @property
+    def consecutive_failures(self) -> int:
+        """Number of consecutive failures recorded since last success (thread-safe)."""
+        with self._lock:
+            return self._consecutive_failures
 
     def before_request(self, request_id: str = "") -> None:
         """
@@ -107,8 +124,7 @@ class CircuitBreaker:
             if self._state == CircuitState.OPEN:
                 remaining = self._recovery_remaining()
                 raise CircuitOpenError(
-                    f"Circuit is OPEN for {self._endpoint!r}. "
-                    f"Recovery in {remaining:.1f}s.",
+                    f"Circuit is OPEN for {self._endpoint!r}. Recovery in {remaining:.1f}s.",
                     recovery_timeout=remaining,
                     endpoint=self._endpoint,
                     request_id=request_id,
@@ -128,6 +144,7 @@ class CircuitBreaker:
 
         with self._lock:
             self._maybe_transition_to_half_open()
+            self._consecutive_failures = 0
             if self._state == CircuitState.HALF_OPEN:
                 self._half_open_successes += 1
                 if self._half_open_successes >= self._config.success_threshold:
@@ -147,6 +164,7 @@ class CircuitBreaker:
 
         with self._lock:
             self._maybe_transition_to_half_open()
+            self._consecutive_failures += 1
             if self._state == CircuitState.HALF_OPEN:
                 self._transition_to_open()
                 return
@@ -167,6 +185,7 @@ class CircuitBreaker:
             self._window.clear()
             self._open_at = 0.0
             self._half_open_successes = 0
+            self._consecutive_failures = 0
 
     # ── Internal transitions ──────────────────────────────────────────────────
 
@@ -182,6 +201,7 @@ class CircuitBreaker:
         self._window.clear()
         self._open_at = 0.0
         self._half_open_successes = 0
+        self._consecutive_failures = 0
 
     def _maybe_transition_to_half_open(self) -> None:
         """

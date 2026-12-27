@@ -2,6 +2,7 @@
 Smoke test — verifies the package can be imported and has correct metadata.
 This test must pass from Phase 1 onwards.
 """
+
 from __future__ import annotations
 
 import pytest

@@ -73,9 +73,7 @@ class SecretMasker:
         masked_body_fields: frozenset[str] | set[str] | None = None,
     ) -> None:
         extra_headers: frozenset[str] = (
-            frozenset(h.lower() for h in masked_headers)
-            if masked_headers
-            else frozenset()
+            frozenset(h.lower() for h in masked_headers) if masked_headers else frozenset()
         )
         self._masked_headers: frozenset[str] = DEFAULT_MASKED_HEADERS | extra_headers
 
@@ -100,8 +98,7 @@ class SecretMasker:
             Safe copy for logging.
         """
         return {
-            k: MASK_VALUE if k.lower() in self._masked_headers else v
-            for k, v in headers.items()
+            k: MASK_VALUE if k.lower() in self._masked_headers else v for k, v in headers.items()
         }
 
     def mask_body(self, body: dict[str, Any]) -> dict[str, Any]:
@@ -123,10 +120,7 @@ class SecretMasker:
         """
         if not self._masked_body_fields:
             return body.copy()
-        return {
-            k: MASK_VALUE if k in self._masked_body_fields else v
-            for k, v in body.items()
-        }
+        return {k: MASK_VALUE if k in self._masked_body_fields else v for k, v in body.items()}
 
     def mask_url(self, url: str) -> str:
         """
@@ -150,9 +144,18 @@ class SecretMasker:
 
         sensitive_params: frozenset[str] = frozenset(
             {
-                "api_key", "apikey", "key", "token", "access_token",
-                "secret", "password", "passwd", "pwd", "auth",
-                "authorization", "client_secret",
+                "api_key",
+                "apikey",
+                "key",
+                "token",
+                "access_token",
+                "secret",
+                "password",
+                "passwd",
+                "pwd",
+                "auth",
+                "authorization",
+                "client_secret",
             }
         )
 
@@ -161,10 +164,7 @@ class SecretMasker:
             return url
 
         params = urllib.parse.parse_qsl(parsed.query, keep_blank_values=True)
-        masked_params = [
-            (k, MASK_VALUE if k.lower() in sensitive_params else v)
-            for k, v in params
-        ]
+        masked_params = [(k, MASK_VALUE if k.lower() in sensitive_params else v) for k, v in params]
         safe_query = urllib.parse.urlencode(masked_params)
         return urllib.parse.urlunparse(parsed._replace(query=safe_query))
 

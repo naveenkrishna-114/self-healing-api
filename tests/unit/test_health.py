@@ -91,4 +91,3 @@ class TestHealthTracker:
         assert not tracker.is_healthy(ep)
         tracker.reset(None)  # reset all
         assert tracker.is_healthy(ep)
-

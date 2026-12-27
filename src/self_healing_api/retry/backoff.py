@@ -9,6 +9,7 @@ Three strategies are supported:
 All calculators are pure functions — no state, no side effects.
 The retry engine applies jitter on top of the base delay from here.
 """
+
 from __future__ import annotations
 
 import math

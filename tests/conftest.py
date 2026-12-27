@@ -3,6 +3,7 @@ Root conftest.py — shared pytest fixtures available to all test modules.
 
 Phase-specific fixtures are added to this file as each phase is implemented.
 """
+
 from __future__ import annotations
 
 import pytest
@@ -11,6 +12,7 @@ from self_healing_api.transport.fake_transport import FakeTransport, make_respon
 from self_healing_api.utils.clock import FakeClock
 
 # ── Shared markers ────────────────────────────────────────────────────────────
+
 
 def pytest_configure(config: pytest.Config) -> None:
     """Register custom markers so pytest does not warn about unknown markers."""
@@ -23,6 +25,7 @@ def pytest_configure(config: pytest.Config) -> None:
 
 
 # ── Shared fixtures ───────────────────────────────────────────────────────────
+
 
 @pytest.fixture()
 def fake_clock() -> FakeClock:

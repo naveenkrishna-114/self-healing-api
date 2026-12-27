@@ -242,7 +242,7 @@ class AsyncSelfHealingClient:
                         exc=ValueError(f"HTTP status {response.status_code}"),
                         attempt=attempt - 1,
                         http_status=response.status_code,
-                        is_idempotent=self._idempotency_guard.is_idempotent_method(method),
+                        is_idempotent=self._idempotency_guard.is_safe_to_retry(method, req_headers),
                     )
 
                     if not decision.should_retry:
@@ -261,19 +261,16 @@ class AsyncSelfHealingClient:
                         response.raise_for_status()
                         return response
 
-                    self._health_tracker.record_failure(
-                        endpoint, f"HTTP {response.status_code}"
-                    )
+                    self._health_tracker.record_failure(endpoint, f"HTTP {response.status_code}")
                     breaker.record_failure()
-                    self._observability.log_retry(
-                        req, attempt, decision.delay, decision.reason
-                    )
+                    self._observability.log_retry(req, attempt, decision.delay, decision.reason)
                     await self._sleep(decision.delay)
                     attempt += 1
 
                 except Exception as exc:
                     last_exception = exc
                     import httpx
+
                     if not isinstance(exc, (httpx.HTTPStatusError, ValueError)):
                         self._health_tracker.record_failure(endpoint, exc)
                         breaker.record_failure()
@@ -284,7 +281,7 @@ class AsyncSelfHealingClient:
                     decision = self._retry_engine.evaluate(
                         exc=translated_exc,
                         attempt=attempt - 1,
-                        is_idempotent=self._idempotency_guard.is_idempotent_method(method),
+                        is_idempotent=self._idempotency_guard.is_safe_to_retry(method, req_headers),
                     )
 
                     if not decision.should_retry:
@@ -305,13 +302,9 @@ class AsyncSelfHealingClient:
                             attempt = 1
                             self._retry_engine.start()
                             continue
-                        return self._handle_fallback(
-                            endpoint, method, url, exhausted, attempt
-                        )
+                        return self._handle_fallback(endpoint, method, url, exhausted, attempt)
 
-                    self._observability.log_retry(
-                        req, attempt, decision.delay, decision.reason
-                    )
+                    self._observability.log_retry(req, attempt, decision.delay, decision.reason)
                     await self._sleep(decision.delay)
                     attempt += 1
 
@@ -325,9 +318,7 @@ class AsyncSelfHealingClient:
             tried.add(endpoint)
             next_endpoint = self._failover_target(tried)
             if next_endpoint is None:
-                return self._handle_fallback(
-                    endpoint, method, url, exhausted_err, attempt - 1
-                )
+                return self._handle_fallback(endpoint, method, url, exhausted_err, attempt - 1)
             endpoint = next_endpoint
             url = self._build_url(endpoint, path_or_url)
             breaker = self._get_breaker(endpoint)

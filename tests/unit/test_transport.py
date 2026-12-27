@@ -9,6 +9,7 @@ These tests never make real HTTP calls. They verify:
 - FakeTransport assertion helpers
 - make_response() helper
 """
+
 from __future__ import annotations
 
 from datetime import UTC
@@ -22,6 +23,7 @@ from self_healing_api.transport.fake_transport import (
 )
 
 # ── TransportRequest tests ────────────────────────────────────────────────────
+
 
 @pytest.mark.unit
 class TestTransportRequest:
@@ -55,6 +57,7 @@ class TestTransportRequest:
 
 # ── TransportResponse tests ───────────────────────────────────────────────────
 
+
 @pytest.mark.unit
 class TestTransportResponse:
     def _make_req(self) -> TransportRequest:
@@ -62,8 +65,7 @@ class TestTransportResponse:
 
     def test_is_success(self) -> None:
         resp = TransportResponse(
-            status_code=200, headers={}, content=b"ok",
-            request=self._make_req()
+            status_code=200, headers={}, content=b"ok", request=self._make_req()
         )
         assert resp.is_success is True
         assert resp.is_client_error is False
@@ -71,46 +73,43 @@ class TestTransportResponse:
 
     def test_is_client_error(self) -> None:
         resp = TransportResponse(
-            status_code=404, headers={}, content=b"not found",
-            request=self._make_req()
+            status_code=404, headers={}, content=b"not found", request=self._make_req()
         )
         assert resp.is_client_error is True
         assert resp.is_success is False
 
     def test_is_server_error(self) -> None:
         resp = TransportResponse(
-            status_code=503, headers={}, content=b"unavailable",
-            request=self._make_req()
+            status_code=503, headers={}, content=b"unavailable", request=self._make_req()
         )
         assert resp.is_server_error is True
         assert resp.is_success is False
 
     def test_json_parsing(self) -> None:
         import json
+
         body = json.dumps({"key": "value"}).encode()
         resp = TransportResponse(
-            status_code=200, headers={}, content=body,
-            request=self._make_req()
+            status_code=200, headers={}, content=body, request=self._make_req()
         )
         assert resp.json() == {"key": "value"}
 
     def test_text_decoding(self) -> None:
         resp = TransportResponse(
-            status_code=200, headers={}, content=b"hello world",
-            request=self._make_req()
+            status_code=200, headers={}, content=b"hello world", request=self._make_req()
         )
         assert resp.text() == "hello world"
 
     def test_repr(self) -> None:
         resp = TransportResponse(
-            status_code=200, headers={}, content=b"",
-            request=self._make_req(), elapsed_ms=42.5
+            status_code=200, headers={}, content=b"", request=self._make_req(), elapsed_ms=42.5
         )
         assert "200" in repr(resp)
         assert "42.5" in repr(resp)
 
 
 # ── make_response helper ──────────────────────────────────────────────────────
+
 
 @pytest.mark.unit
 class TestMakeResponse:
@@ -140,6 +139,7 @@ class TestMakeResponse:
 
 # ── FakeTransport tests ───────────────────────────────────────────────────────
 
+
 @pytest.mark.unit
 class TestFakeTransport:
     def _make_req(self, url: str = "https://api.example.com/data") -> TransportRequest:
@@ -152,11 +152,13 @@ class TestFakeTransport:
         assert transport.call_count == 1
 
     def test_sequence_of_responses(self) -> None:
-        transport = FakeTransport(responses=[
-            make_response(503),
-            make_response(503),
-            make_response(200),
-        ])
+        transport = FakeTransport(
+            responses=[
+                make_response(503),
+                make_response(503),
+                make_response(200),
+            ]
+        )
         r1 = transport.send(self._make_req())
         r2 = transport.send(self._make_req())
         r3 = transport.send(self._make_req())
@@ -166,10 +168,12 @@ class TestFakeTransport:
         assert transport.call_count == 3
 
     def test_exception_injection(self) -> None:
-        transport = FakeTransport(responses=[
-            ConnectionError("connection refused"),
-            make_response(200),
-        ])
+        transport = FakeTransport(
+            responses=[
+                ConnectionError("connection refused"),
+                make_response(200),
+            ]
+        )
         with pytest.raises(ConnectionError, match="connection refused"):
             transport.send(self._make_req())
         # Second call succeeds
@@ -279,11 +283,13 @@ class TestFakeTransport:
 
     def test_assert_header_sent(self) -> None:
         transport = FakeTransport(default_response=make_response(200))
-        transport.send(TransportRequest(
-            method="GET",
-            url="https://api.example.com/x",
-            headers={"X-Test": "123"},
-        ))
+        transport.send(
+            TransportRequest(
+                method="GET",
+                url="https://api.example.com/x",
+                headers={"X-Test": "123"},
+            )
+        )
         transport.assert_header_sent("X-Test", "123")
 
     def test_url_queue_empty_fallback(self) -> None:
@@ -310,10 +316,12 @@ class TestFakeTransport:
 
 # ── Utils tests ───────────────────────────────────────────────────────────────
 
+
 @pytest.mark.unit
 class TestClock:
     def test_system_clock_monotonic_increases(self) -> None:
         from self_healing_api.utils.clock import SystemClock
+
         clock = SystemClock()
         t1 = clock.monotonic()
         t2 = clock.monotonic()
@@ -321,17 +329,20 @@ class TestClock:
 
     def test_fake_clock_starts_at_zero(self) -> None:
         from self_healing_api.utils.clock import FakeClock
+
         clock = FakeClock()
         assert clock.monotonic() == 0.0
 
     def test_fake_clock_advance(self) -> None:
         from self_healing_api.utils.clock import FakeClock
+
         clock = FakeClock(start=100.0)
         clock.advance(30.0)
         assert clock.monotonic() == 130.0
 
     def test_fake_clock_advance_negative_raises(self) -> None:
         from self_healing_api.utils.clock import FakeClock
+
         clock = FakeClock()
         with pytest.raises(ValueError, match="non-negative"):
             clock.advance(-1.0)
@@ -339,17 +350,20 @@ class TestClock:
     def test_fake_clock_now_returns_datetime(self) -> None:
 
         from self_healing_api.utils.clock import FakeClock
+
         clock = FakeClock()
         dt = clock.now()
         assert dt.tzinfo == UTC
 
     def test_system_clock_now(self) -> None:
         from self_healing_api.utils.clock import SystemClock
+
         clock = SystemClock()
         assert clock.now().tzinfo == UTC
 
     def test_fake_clock_set_monotonic_and_repr(self) -> None:
         from self_healing_api.utils.clock import FakeClock
+
         clock = FakeClock(start=5.0)
         clock.set_monotonic(42.0)
         assert clock.monotonic() == 42.0
@@ -360,21 +374,25 @@ class TestClock:
 class TestIds:
     def test_generate_request_id_is_uuid(self) -> None:
         from self_healing_api.utils.ids import generate_request_id, is_valid_uuid
+
         rid = generate_request_id()
         assert is_valid_uuid(rid)
 
     def test_request_ids_are_unique(self) -> None:
         from self_healing_api.utils.ids import generate_request_id
+
         ids = {generate_request_id() for _ in range(100)}
         assert len(ids) == 100
 
     def test_idempotency_key_is_valid_uuid(self) -> None:
         from self_healing_api.utils.ids import generate_idempotency_key, is_valid_uuid
+
         key = generate_idempotency_key()
         assert is_valid_uuid(key)
 
     def test_is_valid_uuid_rejects_invalid(self) -> None:
         from self_healing_api.utils.ids import is_valid_uuid
+
         assert is_valid_uuid("not-a-uuid") is False
         assert is_valid_uuid("") is False
 
@@ -383,30 +401,35 @@ class TestIds:
 class TestSecretMasker:
     def test_masks_authorization_header(self) -> None:
         from self_healing_api.utils.masking import SecretMasker
+
         masker = SecretMasker()
         result = masker.mask_headers({"Authorization": "Bearer secret123"})
         assert result["Authorization"] == "***MASKED***"
 
     def test_preserves_non_sensitive_headers(self) -> None:
         from self_healing_api.utils.masking import SecretMasker
+
         masker = SecretMasker()
         result = masker.mask_headers({"Content-Type": "application/json"})
         assert result["Content-Type"] == "application/json"
 
     def test_case_insensitive_header_matching(self) -> None:
         from self_healing_api.utils.masking import SecretMasker
+
         masker = SecretMasker()
         result = masker.mask_headers({"authorization": "token abc"})
         assert result["authorization"] == "***MASKED***"
 
     def test_custom_masked_header(self) -> None:
         from self_healing_api.utils.masking import SecretMasker
+
         masker = SecretMasker(masked_headers={"X-Custom-Secret"})
         result = masker.mask_headers({"X-Custom-Secret": "myvalue"})
         assert result["X-Custom-Secret"] == "***MASKED***"
 
     def test_mask_body_fields(self) -> None:
         from self_healing_api.utils.masking import SecretMasker
+
         masker = SecretMasker(masked_body_fields={"password", "secret"})
         result = masker.mask_body({"username": "alice", "password": "hunter2"})
         assert result["username"] == "alice"
@@ -414,6 +437,7 @@ class TestSecretMasker:
 
     def test_mask_url_query_param(self) -> None:
         from self_healing_api.utils.masking import SecretMasker
+
         masker = SecretMasker()
         url = "https://api.example.com/data?api_key=supersecret&page=1"
         masked = masker.mask_url(url)
@@ -422,18 +446,21 @@ class TestSecretMasker:
 
     def test_mask_url_no_query(self) -> None:
         from self_healing_api.utils.masking import SecretMasker
+
         masker = SecretMasker()
         url = "https://api.example.com/data"
         assert masker.mask_url(url) == url
 
     def test_is_header_masked(self) -> None:
         from self_healing_api.utils.masking import SecretMasker
+
         masker = SecretMasker()
         assert masker.is_header_masked("Authorization") is True
         assert masker.is_header_masked("Content-Type") is False
 
     def test_mask_body_empty_fields(self) -> None:
         from self_healing_api.utils.masking import SecretMasker
+
         masker = SecretMasker(masked_body_fields=frozenset())
         payload = {"data": 123}
         assert masker.mask_body(payload) == payload
@@ -487,6 +514,7 @@ class TestBaseTransport:
 
     def test_raise_for_status_without_httpx(self, monkeypatch: pytest.MonkeyPatch) -> None:
         import sys
+
         monkeypatch.setitem(sys.modules, "httpx", None)
         resp = make_response(500)
         with pytest.raises(ValueError, match="HTTP 500 error"):

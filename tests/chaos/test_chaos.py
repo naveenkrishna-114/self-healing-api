@@ -46,9 +46,7 @@ class TestChaosNetworkFailures:
                 failure_threshold=2,
                 recovery_timeout=60.0,
             ),
-            fallback=FallbackConfig(
-                static_response={"status": "degraded_service", "items": []}
-            ),
+            fallback=FallbackConfig(static_response={"status": "degraded_service", "items": []}),
             transport=transport,
         )
 

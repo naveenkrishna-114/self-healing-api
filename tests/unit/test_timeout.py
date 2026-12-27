@@ -1,4 +1,5 @@
 """Unit tests for TimeoutPolicy."""
+
 from __future__ import annotations
 
 import pytest
@@ -104,6 +105,7 @@ class TestTimeoutPolicy:
         self, policy: TimeoutPolicy, monkeypatch: pytest.MonkeyPatch
     ) -> None:
         import sys
+
         monkeypatch.setitem(sys.modules, "httpx", None)
         exc = TimeoutError("stdlib timeout")
         res = policy.translate(exc)

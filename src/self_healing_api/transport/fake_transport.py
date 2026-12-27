@@ -57,6 +57,7 @@ from self_healing_api.transport.base import (
 
 # ── Response builder helper ───────────────────────────────────────────────────
 
+
 def make_response(
     status_code: int = 200,
     body: bytes | None = None,
@@ -238,16 +239,13 @@ class FakeTransport(AbstractTransport):
 
     def assert_request_count(self, expected: int) -> None:
         """Assert that exactly ``expected`` requests were sent."""
-        assert self.call_count == expected, (
-            f"Expected {expected} request(s), got {self.call_count}"
-        )
+        assert self.call_count == expected, f"Expected {expected} request(s), got {self.call_count}"
 
     def assert_last_method(self, method: str) -> None:
         """Assert the last request used the given HTTP method."""
         assert self.last_request is not None, "No requests have been sent"
         assert self.last_request.method == method.upper(), (
-            f"Expected method {method.upper()!r}, "
-            f"got {self.last_request.method!r}"
+            f"Expected method {method.upper()!r}, got {self.last_request.method!r}"
         )
 
     def assert_header_sent(self, header_name: str, expected_value: str) -> None:

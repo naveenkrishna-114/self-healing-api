@@ -7,7 +7,8 @@ name = "self-healing-api"
 version = "0.1.0"
 description = "A reusable Python package for reliable API communication and controlled automated failure recovery"
 readme = "README.md"
-license = { file = "LICENSE" }
+license = "MIT"
+license-files = ["LICENSE"]
 requires-python = ">=3.11"
 authors = [
     { name = "Naveen Krishna" }
@@ -19,7 +20,6 @@ keywords = [
 classifiers = [
     "Development Status :: 3 - Alpha",
     "Intended Audience :: Developers",
-    "License :: OSI Approved :: MIT License",
     "Programming Language :: Python :: 3",
     "Programming Language :: Python :: 3.11",
     "Programming Language :: Python :: 3.12",
@@ -123,6 +123,12 @@ ignore = [
 [tool.ruff.lint.per-file-ignores]
 "tests/**" = ["S", "T20"]
 "test_website.py" = ["T20", "E501", "S", "F541"]
+"control_center_server.py" = ["T20", "S", "E501"]
+"method_detector.py" = ["S"]
+"workflow_builder/server.py" = ["T20", "S", "E501"]
+"workflow_builder/engine.py" = ["S", "E501"]
+"workflow_builder/templates.py" = ["E501"]
+"workflow_builder/tests/**" = ["S", "T20", "E501"]
 "examples/**" = ["T20", "E501", "I", "F841", "S"]
 "benchmarks/**" = ["T20", "E501", "S", "E402"]
 "src/self_healing_api/retry/jitter.py" = ["S311"]

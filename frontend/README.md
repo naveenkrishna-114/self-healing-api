@@ -1,46 +1,32 @@
-# Self-Healing API Mesh — Interactive Frontend Dashboard
+# Self-Healing API Mesh — Developer Control Center
 
-This directory contains the interactive demonstration dashboard for the **Self-Healing API Resilience Package** (`self-healing-api`), built by **Naveen Krishna**.
+This directory contains the Developer Control Center dashboard for the **Self-Healing API Resilience Package** (`self-healing-api`).
 
-## Features Included
+## Features
 
-1. **⚡ Fault Injection Playground**:
-   - **🟢 Normal Call (200 OK)**: Clean execution through the resilience pipeline.
-   - **🔥 503 Outage (Auto-Retry)**: Simulates intermittent backend outage healed with exponential backoff & full jitter.
-   - **⏳ 429 Rate Limit (Retry-After)**: Simulates HTTP 429 and automatic delay honoring standard RFC headers.
-   - **🌐 Network Timeout (Fallback)**: Simulates total transport disconnect tripping graceful cached/synthetic fallback.
-   - **🛑 Force Circuit Trip**: Injects 5 consecutive faults to trip the breaker from `CLOSED` to `OPEN`.
-   - **🔄 Reset Breaker**: Manually resets the state machine back to `CLOSED`.
-
-2. **📊 Live Telemetry Counters**:
-   - Total Requests Dispatched
-   - Success Rate (%)
-   - Outages Auto-Healed
-   - Retries Executed
-   - Fallbacks Served
-   - Real-time Sub-millisecond Execution Latency (0.05ms)
-
-3. **🔄 Real-Time Circuit Breaker FSM**:
-   - Visual indicator of states: `CLOSED` (Healthy), `OPEN` (Tripped), `HALF-OPEN` (Canary Recovery Probe).
-   - Live cooldown countdown timer (e.g. 10s cooldown before probe trial).
-   - Failure threshold and half-open canary progress bar.
-
-4. **📜 Live Resilience Pipeline Stream**:
-   - Step-by-step logs showing UUID generation, retry attempts, jitter delay times, and failover fallbacks in real-time.
-
----
+- **Real Backend Integration**: Connects to `control_center_server.py` (backed directly by `SelfHealingClient`, `CircuitBreaker`, `HealthTracker`, `ObservabilityManager`, and `SecretMasker`). Falls back clearly to **Standalone Mode** when opened without the Python server.
+- **Dynamic Header & KPIs**: Live package version, backend connection status, system health (`Idle` / `Healthy` / `Degraded` / `Open`), and 6 KPI cards that show `—` until real requests run.
+- **API Request Control Center**: Endpoint URL, HTTP method, max retries, timeout, presets (`JSONPlaceholder`, `GitHub REST API`, local `/demo/*` endpoints), and synced `SelfHealingClient` Python + `test_website.py` CLI snippets.
+- **Live Resilience Pipeline**: Visual primary execution path and conditional recovery path (with click-to-inspect stage details, real status indicators, and measured durations).
+- **API Topology & Circuit Breaker Control Center**: Live endpoint health/availability, `CLOSED → OPEN → HALF_OPEN` state machine, cooldown countdown, and transition history.
+- **Live Observability Center**: Filterable, credential-masked event stream (`All Events`, `Success`, `Warning`, `Error`).
+- **Performance & Resilience Analytics**: Zero-dependency SVG charts rendered strictly from collected session data.
+- **Failure Simulation Playground**: Deterministic local scenarios (`normal`, `fail_once`, `503`, `429`, `timeout`, `persistent_error`, breaker trip/reset, and recovery probe), each clearly labeled `SIMULATED`.
 
 ## How to Run
 
-### Option 1: Direct File Open (Zero Setup)
-Simply double-click `index.html` in your file explorer, or open it in any modern browser (Chrome, Edge, Firefox, Safari).
-
-### Option 2: Run via Python Built-in Web Server
+### Recommended: Live Python Control Center Server
 From the repository root:
+```bash
+python control_center_server.py --port 8000
+```
+Then open:
+```
+http://127.0.0.1:8000
+```
+
+### Static / Standalone Preview (Vercel / Netlify compatible)
 ```bash
 python -m http.server 8000 --directory frontend
 ```
-Then navigate in your browser to:
-```
-http://localhost:8000
-```
+When opened without `control_center_server.py`, the dashboard displays **Standalone Mode** and marks playground scenarios as `SIMULATED`.

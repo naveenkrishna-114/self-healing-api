@@ -32,6 +32,7 @@ from typing import Any
 
 # ── Base ──────────────────────────────────────────────────────────────────────
 
+
 class SelfHealingError(Exception):
     """
     Base exception for the self_healing_api package.
@@ -83,6 +84,7 @@ class SelfHealingError(Exception):
 
 # ── Configuration errors ──────────────────────────────────────────────────────
 
+
 class ConfigurationError(SelfHealingError):
     """
     Raised when the client is constructed with invalid configuration.
@@ -124,6 +126,7 @@ class ConfigurationValueError(ConfigurationError):
 
 
 # ── Request-time errors ───────────────────────────────────────────────────────
+
 
 class RequestError(SelfHealingError):
     """
@@ -344,6 +347,7 @@ class AllEndpointsUnavailableError(RequestError):
 
 # ── Idempotency errors ────────────────────────────────────────────────────────
 
+
 class IdempotencyError(SelfHealingError):
     """
     Raised when a retry would be attempted on a non-idempotent operation
@@ -376,6 +380,7 @@ class IdempotencyError(SelfHealingError):
 
 
 # ── Compatibility errors ──────────────────────────────────────────────────────
+
 
 class CompatibilityError(SelfHealingError):
     """Base for all errors from the optional API compatibility layer."""

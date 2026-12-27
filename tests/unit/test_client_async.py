@@ -235,9 +235,7 @@ class TestAsyncSelfHealingClient:
         assert res_cb.degraded is True
         await single_client.aclose()
 
-    async def test_async_429_variations_and_connection_error_retry(
-        self, clock: FakeClock
-    ) -> None:
+    async def test_async_429_variations_and_connection_error_retry(self, clock: FakeClock) -> None:
         from self_healing_api.config import FallbackConfig, RateLimitConfig, RetryConfig
 
         # 429 without Retry-After header -> rate_limit_delay is None -> hits 233->241
@@ -342,4 +340,3 @@ class TestAsyncSelfHealingClient:
         res_noop = await client_noop.get("/noop-404")
         assert res_noop.status_code == 404
         await client_noop.aclose()
-

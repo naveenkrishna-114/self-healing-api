@@ -1,4 +1,5 @@
 """Unit tests for retry engine, backoff, and jitter."""
+
 from __future__ import annotations
 
 import pytest
@@ -11,6 +12,7 @@ from self_healing_api.retry.engine import RetryEngine
 from self_healing_api.retry.jitter import apply_jitter
 
 # ── Backoff tests ─────────────────────────────────────────────────────────────
+
 
 @pytest.mark.unit
 class TestBackoff:
@@ -39,6 +41,7 @@ class TestBackoff:
 
 # ── Jitter tests ──────────────────────────────────────────────────────────────
 
+
 @pytest.mark.unit
 class TestJitter:
     def test_full_jitter_in_range(self) -> None:
@@ -66,6 +69,7 @@ class TestJitter:
 
 
 # ── RetryEngine tests ─────────────────────────────────────────────────────────
+
 
 @pytest.fixture()
 def engine() -> RetryEngine:
@@ -101,9 +105,7 @@ class TestRetryEngine:
 
     def test_no_retry_for_non_idempotent(self, engine: RetryEngine) -> None:
         engine.start()
-        decision = engine.evaluate(
-            ConnectionError("refused"), attempt=0, is_idempotent=False
-        )
+        decision = engine.evaluate(ConnectionError("refused"), attempt=0, is_idempotent=False)
         assert decision.should_retry is False
         assert "idempotent" in decision.reason
 

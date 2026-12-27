@@ -1,4 +1,5 @@
 """Unit tests for CircuitBreaker state machine."""
+
 from __future__ import annotations
 
 import threading
@@ -108,9 +109,7 @@ class TestRecovery:
         breaker.record_failure()  # probe fails
         assert breaker.state == CircuitState.OPEN
 
-    def test_not_open_before_timeout(
-        self, breaker: CircuitBreaker, clock: FakeClock
-    ) -> None:
+    def test_not_open_before_timeout(self, breaker: CircuitBreaker, clock: FakeClock) -> None:
         for _ in range(3):
             breaker.record_failure()
         clock.advance(10.0)  # only 10s, need 30s
@@ -130,9 +129,7 @@ class TestDisabled:
 
 @pytest.mark.unit
 class TestReset:
-    def test_reset_returns_to_closed(
-        self, breaker: CircuitBreaker
-    ) -> None:
+    def test_reset_returns_to_closed(self, breaker: CircuitBreaker) -> None:
         for _ in range(3):
             breaker.record_failure()
         assert breaker.state == CircuitState.OPEN
@@ -145,12 +142,22 @@ class TestReset:
         breaker.reset()
         breaker.before_request()  # must not raise
 
+    def test_consecutive_failures_tracking(self, breaker: CircuitBreaker) -> None:
+        assert breaker.consecutive_failures == 0
+        breaker.record_failure()
+        breaker.record_failure()
+        assert breaker.consecutive_failures == 2
+        breaker.record_success()
+        assert breaker.consecutive_failures == 0
+        breaker.record_failure()
+        assert breaker.consecutive_failures == 1
+        breaker.reset()
+        assert breaker.consecutive_failures == 0
+
 
 @pytest.mark.unit
 class TestSlidingWindow:
-    def test_old_failures_slide_out(
-        self, breaker: CircuitBreaker
-    ) -> None:
+    def test_old_failures_slide_out(self, breaker: CircuitBreaker) -> None:
         # window_size=5, threshold=3
         # Add 2 failures, then 3 successes, then 2 more failures
         # Total failures in window = 2, should not open

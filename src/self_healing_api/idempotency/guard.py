@@ -8,6 +8,7 @@ from __future__ import annotations
 
 import logging
 import warnings
+from collections.abc import Mapping
 
 from self_healing_api.config.models import IdempotencyConfig
 from self_healing_api.errors.exceptions import IdempotencyError
@@ -33,6 +34,16 @@ class IdempotencyGuard:
     def is_idempotent_method(self, method: str) -> bool:
         """Return True if HTTP method is inherently idempotent according to RFC 9110."""
         return method.upper() in self.IDEMPOTENT_METHODS
+
+    def is_safe_to_retry(self, method: str, headers: Mapping[str, str]) -> bool:
+        """Return True if retrying this request is permitted under idempotency rules."""
+        if self.is_idempotent_method(method):
+            return True
+        if not self._config.enabled:
+            return False
+        header_key = self._config.header_name.lower()
+        has_key = any(k.lower() == header_key for k in headers)
+        return has_key or self._config.auto_generate
 
     def check_or_inject_key(
         self, method: str, headers: dict[str, str], attempt: int = 1
@@ -86,9 +97,7 @@ class IdempotencyGuard:
                     f"{method_upper} retry. Set '{header_key}' explicitly for strict safety.",
                     stacklevel=2,
                 )
-                logger.warning(
-                    "Auto-generated idempotency key for %s retry", method_upper
-                )
+                logger.warning("Auto-generated idempotency key for %s retry", method_upper)
                 return new_headers
             else:
                 raise IdempotencyError(

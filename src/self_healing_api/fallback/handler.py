@@ -49,9 +49,7 @@ class FallbackHandler:
         with self._lock:
             self._cache[route_key] = response
 
-    def execute_fallback(
-        self, context: FallbackContext, route_key: str = ""
-    ) -> TransportResponse:
+    def execute_fallback(self, context: FallbackContext, route_key: str = "") -> TransportResponse:
         """
         Execute configured fallback strategy.
 
@@ -145,9 +143,7 @@ class FallbackHandler:
                     degraded=True,
                 )
             body_bytes = (
-                static_val
-                if isinstance(static_val, bytes)
-                else str(static_val).encode("utf-8")
+                static_val if isinstance(static_val, bytes) else str(static_val).encode("utf-8")
             )
             return make_response(
                 status_code=200,

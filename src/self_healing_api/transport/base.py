@@ -20,6 +20,7 @@ from typing import Any
 
 # ── Request / Response value objects ─────────────────────────────────────────
 
+
 @dataclass
 class TransportRequest:
     """
@@ -169,6 +170,7 @@ class TransportResponse:
 
 # ── Abstract sync transport ───────────────────────────────────────────────────
 
+
 class AbstractTransport(ABC):
     """
     Abstract base class for synchronous HTTP transports.
@@ -218,6 +220,7 @@ class AbstractTransport(ABC):
 
 
 # ── Abstract async transport ──────────────────────────────────────────────────
+
 
 class AbstractAsyncTransport(ABC):
     """

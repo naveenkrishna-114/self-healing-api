@@ -89,3 +89,10 @@ docs/site/
 
 # Jupyter
 *.ipynb_checkpoints
+
+# Local workflow builder runtime database
+workflow_builder/data/
+*.db
+*.db-journal
+*.db-wal
+*.db-shm

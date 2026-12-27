@@ -1,697 +1,1910 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="en" class="scroll-smooth">
 <head>
-  <meta charset="UTF-8">
-  <title>Self-Healing API Resilience Mesh Dashboard</title>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Self-Healing API Resilience Mesh — Control Center</title>
   <script src="https://cdn.tailwindcss.com"></script>
   <style>
-    @keyframes pulse-glow {
-      0%, 100% { opacity: 1; transform: scale(1); }
-      50% { opacity: 0.85; transform: scale(1.03); }
+    :root {
+      --bg-void: #040914;
+      --bg-base: #070f1f;
+      --bg-surface: rgba(11, 21, 39, 0.78);
+      --bg-surface-strong: rgba(13, 25, 46, 0.94);
+      --border-subtle: rgba(148, 163, 184, 0.14);
+      --border-cyan: rgba(34, 211, 238, 0.34);
+      --accent-blue: #3b82f6;
+      --accent-cyan: #22d3ee;
+      --accent-teal: #14b8a6;
+      --accent-emerald: #10b981;
+      --accent-amber: #f59e0b;
+      --accent-rose: #f43f5e;
+      --accent-magenta: #d946ef;
     }
-    .animate-pulse-glow { animation: pulse-glow 2s infinite ease-in-out; }
-    .code-scroll::-webkit-scrollbar { width: 6px; height: 6px; }
-    .code-scroll::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 4px; }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      color: #e2e8f0;
+      font-family: "Inter", ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+      background-color: var(--bg-void);
+      background-image:
+        radial-gradient(ellipse 80% 50% at 12% -10%, rgba(59, 130, 246, 0.16), transparent 55%),
+        radial-gradient(ellipse 60% 45% at 88% 0%, rgba(34, 211, 238, 0.11), transparent 52%),
+        linear-gradient(rgba(148, 163, 184, 0.03) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(148, 163, 184, 0.03) 1px, transparent 1px);
+      background-size: auto, auto, 48px 48px, 48px 48px;
+      overflow-x: hidden;
+    }
+
+    .font-mono-tech {
+      font-family: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+    }
+
+    .glass-panel {
+      background: var(--bg-surface);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      border: 1px solid var(--border-subtle);
+      box-shadow: 0 12px 36px -18px rgba(0, 0, 0, 0.85), inset 0 1px 0 rgba(255, 255, 255, 0.03);
+      transition: border-color 0.2s ease, transform 0.2s ease, box-shadow 0.2s ease;
+    }
+
+    .glass-panel:hover {
+      border-color: rgba(56, 189, 248, 0.26);
+    }
+
+    .glass-centerpiece {
+      background: linear-gradient(165deg, rgba(12, 24, 46, 0.92), rgba(7, 15, 31, 0.95));
+      border: 1px solid rgba(34, 211, 238, 0.24);
+      box-shadow: 0 0 0 1px rgba(59, 130, 246, 0.08), 0 18px 48px -22px rgba(34, 211, 238, 0.18);
+    }
+
+    .kpi-card {
+      position: relative;
+      overflow: hidden;
+    }
+
+    .kpi-card::before {
+      content: "";
+      position: absolute;
+      inset: 0 0 auto 0;
+      height: 1px;
+      background: linear-gradient(90deg, transparent, var(--kpi-glow, rgba(59, 130, 246, 0.6)), transparent);
+      opacity: 0.7;
+    }
+
+    .kpi-card:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 16px 32px -18px rgba(56, 189, 248, 0.25);
+    }
+
+    /* Subtle pipeline animations */
+    @keyframes pulse-ring {
+      0%, 100% { box-shadow: 0 0 0 0 rgba(34, 211, 238, 0.35); }
+      50% { box-shadow: 0 0 0 6px rgba(34, 211, 238, 0); }
+    }
+
+    @keyframes flow-dash {
+      to { background-position: 24px 0; }
+    }
+
+    @keyframes spin {
+      to { transform: rotate(360deg); }
+    }
+
+    @keyframes fade-in-up {
+      from { opacity: 0; transform: translateY(6px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .animate-fade-in { animation: fade-in-up 0.25s ease-out; }
+    .animate-spin-slow { animation: spin 0.9s linear infinite; }
+    .active-pulse { animation: pulse-ring 2.2s infinite ease-in-out; }
+
+    .pipe-connector-active {
+      background-image: linear-gradient(90deg, rgba(34, 211, 238, 0.25) 0%, rgba(34, 211, 238, 0.95) 50%, rgba(34, 211, 238, 0.25) 100%);
+      background-size: 24px 100%;
+      animation: flow-dash 1.2s linear infinite;
+    }
+
+    .pipe-connector-ok {
+      background: linear-gradient(90deg, rgba(16, 185, 129, 0.5), rgba(34, 211, 238, 0.7));
+    }
+
+    .pipe-connector-warn {
+      background: linear-gradient(90deg, rgba(245, 158, 11, 0.5), rgba(244, 63, 94, 0.7));
+    }
+
+    .pipe-connector-idle {
+      background: rgba(148, 163, 184, 0.18);
+    }
+
+    .pipeline-node {
+      cursor: pointer;
+      transition: transform 0.18s ease, border-color 0.18s ease, background-color 0.18s ease, box-shadow 0.18s ease;
+    }
+
+    .pipeline-node:hover {
+      transform: translateY(-2px);
+      border-color: rgba(34, 211, 238, 0.55);
+    }
+
+    .pipeline-node.selected {
+      box-shadow: 0 0 0 2px rgba(34, 211, 238, 0.55), 0 8px 24px -10px rgba(34, 211, 238, 0.4);
+    }
+
+    .thin-scroll::-webkit-scrollbar { width: 6px; height: 6px; }
+    .thin-scroll::-webkit-scrollbar-track { background: rgba(15, 23, 42, 0.4); }
+    .thin-scroll::-webkit-scrollbar-thumb { background: rgba(100, 116, 139, 0.45); border-radius: 999px; }
+    .thin-scroll::-webkit-scrollbar-thumb:hover { background: rgba(148, 163, 184, 0.7); }
+
+    .sim-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      font-size: 10px;
+      font-weight: 700;
+      letter-spacing: 0.06em;
+      padding: 1px 6px;
+      border-radius: 999px;
+      background: rgba(245, 158, 11, 0.14);
+      color: #fcd34d;
+      border: 1px solid rgba(245, 158, 11, 0.35);
+      text-transform: uppercase;
+      white-space: nowrap;
+    }
+
+    .nav-pill {
+      padding: 5px 11px;
+      border-radius: 8px;
+      font-size: 12px;
+      font-weight: 500;
+      color: #94a3b8;
+      border: 1px solid transparent;
+      transition: all 0.16s ease;
+      white-space: nowrap;
+    }
+
+    .nav-pill:hover, .nav-pill:focus-visible {
+      color: #f1f5f9;
+      background: rgba(30, 41, 59, 0.75);
+      border-color: rgba(56, 189, 248, 0.25);
+      outline: none;
+    }
+
+    .nav-pill.active {
+      color: #67e8f9;
+      background: rgba(34, 211, 238, 0.1);
+      border-color: rgba(34, 211, 238, 0.3);
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after {
+        animation-duration: 0.01ms !important;
+        animation-iteration-count: 1 !important;
+        transition-duration: 0.01ms !important;
+        scroll-behavior: auto !important;
+      }
+    }
   </style>
 </head>
-<body class="bg-slate-900 text-slate-100 antialiased min-h-screen p-4 md:p-8 font-sans">
+<body class="antialiased">
 
-  <!-- TOP HEADER -->
-  <header class="max-w-7xl mx-auto mb-8 flex flex-col md:flex-row items-start md:items-center justify-between gap-4 border-b border-slate-800 pb-6">
-    <div>
-      <div class="flex items-center gap-3">
-        <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-blue-500 to-indigo-600 flex items-center justify-center font-bold text-xl shadow-lg shadow-blue-500/20">
-          🛡️
+  <!-- TOAST CONTAINER -->
+  <div id="toastStack" aria-live="polite" class="fixed bottom-4 right-4 z-50 flex flex-col gap-2 max-w-[92vw] sm:max-w-sm pointer-events-none"></div>
+
+  <!-- 1. ADVANCED CONTROL CENTER HEADER -->
+  <header class="sticky top-0 z-40 border-b border-slate-800/80 bg-[#050b18]/88 backdrop-blur-xl">
+    <div class="max-w-[1440px] mx-auto px-4 sm:px-6 lg:px-8 py-3">
+      <div class="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-3">
+        <!-- BRAND + VERSION -->
+        <div class="flex items-center justify-between gap-3 min-w-0">
+          <div class="flex items-center gap-3 min-w-0">
+            <div class="w-10 h-10 shrink-0 rounded-xl bg-gradient-to-br from-blue-500/25 via-cyan-500/20 to-teal-500/25 border border-cyan-400/35 flex items-center justify-center shadow-lg shadow-cyan-500/10">
+              <svg class="w-5 h-5 text-cyan-300" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M12 2L4 5.5v6.2c0 5.1 3.4 9.7 8 11.3 4.6-1.6 8-6.2 8-11.3V5.5L12 2z" />
+                <path d="M9 12.2l2.1 2.1L15.4 10" />
+              </svg>
+            </div>
+            <div class="min-w-0">
+              <div class="flex items-center gap-2 flex-wrap">
+                <h1 class="text-sm sm:text-base font-bold tracking-tight text-white truncate">Self-Healing API Resilience Mesh</h1>
+                <span id="pkgVersion" class="font-mono-tech text-[11px] font-semibold px-2 py-0.5 rounded-full bg-blue-500/15 text-blue-300 border border-blue-400/30">v0.1.0</span>
+              </div>
+              <p class="text-[11px] text-slate-400 truncate">Developer Control Center • Real-time retry, routing, breaker &amp; recovery telemetry</p>
+            </div>
+          </div>
+
+          <!-- MOBILE STATUS DOT -->
+          <span id="healthBadgeMobile" class="lg:hidden inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[11px] font-semibold border border-slate-700 bg-slate-800/70 text-slate-300 shrink-0">
+            <span class="w-2 h-2 rounded-full bg-slate-400"></span>
+            <span>Idle</span>
+          </span>
         </div>
-        <div>
-          <h1 class="text-2xl font-extrabold tracking-tight text-white flex items-center gap-2">
-            Self-Healing API Resilience Mesh
-            <span class="text-xs font-mono font-medium px-2.5 py-0.5 rounded-full bg-blue-500/20 text-blue-400 border border-blue-500/30">v0.1.0</span>
-          </h1>
-          <p class="text-xs text-slate-400">Author: <span class="text-slate-200 font-semibold">Naveen Krishna</span> • 100% Verified Coverage • 0.05ms Pipeline Overhead</p>
+
+        <!-- NAVIGATION + STATUS INDICATORS -->
+        <div class="flex items-center justify-between lg:justify-end gap-3 flex-wrap">
+          <nav aria-label="Control Center sections" class="flex items-center gap-1 overflow-x-auto thin-scroll max-w-full pb-0.5">
+            <a href="#overview" class="nav-pill active" data-nav="overview">Overview</a>
+            <a href="#testing" class="nav-pill" data-nav="testing">API Tester</a>
+            <a href="#pipeline" class="nav-pill" data-nav="pipeline">Pipeline</a>
+            <a href="#topology" class="nav-pill" data-nav="topology">Topology</a>
+            <a href="#observability" class="nav-pill" data-nav="observability">Observability</a>
+            <a href="#analytics" class="nav-pill" data-nav="analytics">Analytics</a>
+            <a href="#playground" class="nav-pill" data-nav="playground">Playground</a>
+            <a id="navWorkflowBuilder" href="/workflow-builder" class="nav-pill hidden" title="Open Visual Workflow Builder">Workflow Builder ↗</a>
+          </nav>
+
+          <div class="flex items-center gap-2 shrink-0">
+            <!-- Backend Connection Status -->
+            <div id="backendBadge" class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[11px] font-medium border border-slate-700/80 bg-slate-900/80 text-slate-300">
+              <span id="backendDot" class="w-2 h-2 rounded-full bg-slate-400"></span>
+              <span id="backendText">Checking backend...</span>
+            </div>
+
+            <!-- Dynamic System Health Status -->
+            <div id="healthBadge" class="hidden lg:inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[11px] font-semibold border border-slate-700 bg-slate-800/70 text-slate-300">
+              <span id="healthDot" class="w-2 h-2 rounded-full bg-slate-400"></span>
+              <span>Health: <strong id="healthText">Idle</strong></span>
+            </div>
+          </div>
         </div>
       </div>
-    </div>
-    
-    <!-- SYSTEM STATUS BADGE -->
-    <div class="flex items-center gap-3 bg-slate-800/80 px-4 py-2 rounded-xl border border-slate-700/60">
-      <div class="w-2.5 h-2.5 rounded-full bg-emerald-400 animate-ping"></div>
-      <span class="text-xs font-medium text-slate-300">Mesh Health: <strong class="text-emerald-400">ACTIVE & PROTECTED</strong></span>
     </div>
   </header>
 
-  <main class="max-w-7xl mx-auto space-y-6">
+  <main class="max-w-[1440px] mx-auto px-4 sm:px-6 lg:px-8 py-6 space-y-6">
 
-    <!-- METRICS TELEMETRY ROW -->
-    <section class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-4">
-      <div class="bg-slate-800/60 border border-slate-700/60 rounded-xl p-4 shadow-sm">
-        <div class="text-[11px] font-semibold uppercase tracking-wider text-slate-400">Total Requests</div>
-        <div id="statTotal" class="text-2xl font-bold text-white mt-1">0</div>
-        <div class="text-[10px] text-slate-500 mt-0.5">Dispatched calls</div>
+    <!-- 2. STANDALONE MODE NOTICE (SHOWN ONLY IF PYTHON SERVER NOT REACHABLE) -->
+    <div id="standaloneBanner" class="hidden rounded-xl border border-amber-500/35 bg-amber-500/10 px-4 py-3 text-xs text-amber-200 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2">
+      <div>
+        <strong class="font-semibold text-amber-100">Standalone Preview Mode</strong> — No live Python Control Center backend detected at <code class="font-mono-tech text-amber-300">/api/state</code>. Fault playground actions run as client-side simulations (<span class="sim-badge">SIMULATED</span>). Start <code class="font-mono-tech text-amber-300">python control_center_server.py</code> to connect the real <code class="font-mono-tech">SelfHealingClient</code> SDK.
       </div>
-      <div class="bg-slate-800/60 border border-slate-700/60 rounded-xl p-4 shadow-sm">
-        <div class="text-[11px] font-semibold uppercase tracking-wider text-slate-400">Success Rate</div>
-        <div id="statSuccessRate" class="text-2xl font-bold text-emerald-400 mt-1">100%</div>
-        <div class="text-[10px] text-slate-500 mt-0.5">2xx / Auto-healed</div>
-      </div>
-      <div class="bg-slate-800/60 border border-slate-700/60 rounded-xl p-4 shadow-sm">
-        <div class="text-[11px] font-semibold uppercase tracking-wider text-slate-400">Auto-Healed</div>
-        <div id="statHealed" class="text-2xl font-bold text-cyan-400 mt-1">0</div>
-        <div class="text-[10px] text-slate-500 mt-0.5">Recovered outages</div>
-      </div>
-      <div class="bg-slate-800/60 border border-slate-700/60 rounded-xl p-4 shadow-sm">
-        <div class="text-[11px] font-semibold uppercase tracking-wider text-slate-400">Retries Run</div>
-        <div id="statRetries" class="text-2xl font-bold text-amber-400 mt-1">0</div>
-        <div class="text-[10px] text-slate-500 mt-0.5">Full jitter attempts</div>
-      </div>
-      <div class="bg-slate-800/60 border border-slate-700/60 rounded-xl p-4 shadow-sm">
-        <div class="text-[11px] font-semibold uppercase tracking-wider text-slate-400">Fallbacks Served</div>
-        <div id="statFallbacks" class="text-2xl font-bold text-purple-400 mt-1">0</div>
-        <div class="text-[10px] text-slate-500 mt-0.5">Graceful degradation</div>
-      </div>
-      <div class="bg-slate-800/60 border border-slate-700/60 rounded-xl p-4 shadow-sm">
-        <div class="text-[11px] font-semibold uppercase tracking-wider text-slate-400">Avg Latency</div>
-        <div id="statLatency" class="text-2xl font-bold text-indigo-400 mt-1">0.05 ms</div>
-        <div class="text-[10px] text-slate-500 mt-0.5">Sub-millisecond SDK</div>
-      </div>
-    </section>
-
-    <!-- 🌐 LIVE WEBSITE & CUSTOM API TESTER SECTION -->
-    <section class="bg-slate-800/70 border border-slate-700/80 rounded-2xl p-5 md:p-6 shadow-xl space-y-4">
-      <div class="flex flex-col md:flex-row md:items-center justify-between gap-2 border-b border-slate-700/60 pb-3">
-        <div>
-          <h2 class="text-base font-extrabold text-white flex items-center gap-2">
-            <span>🌐</span> Test Your Website / Custom API with Self-Healing Mesh
-          </h2>
-          <p class="text-xs text-slate-400">Input any URL or select a preset to test real-world resilience, jitter retries, and circuit protection.</p>
-        </div>
-        <div class="flex items-center gap-2 text-xs">
-          <span class="text-slate-400">Presets:</span>
-          <button onclick="setPreset('https://jsonplaceholder.typicode.com/todos/1')" class="px-2 py-1 bg-slate-700/70 hover:bg-slate-600 text-slate-300 rounded text-[11px] transition">JSONPlaceholder</button>
-          <button onclick="setPreset('https://api.github.com')" class="px-2 py-1 bg-slate-700/70 hover:bg-slate-600 text-slate-300 rounded text-[11px] transition">GitHub API</button>
-          <button onclick="setPreset('https://httpbin.org/status/503')" class="px-2 py-1 bg-rose-900/50 hover:bg-rose-900 text-rose-300 rounded text-[11px] transition">503 Outage</button>
-          <button onclick="setPreset('https://httpbin.org/status/429')" class="px-2 py-1 bg-amber-900/50 hover:bg-amber-900 text-amber-300 rounded text-[11px] transition">429 RateLimit</button>
-        </div>
-      </div>
-
-      <!-- INPUT & CONTROLS GRID -->
-      <div class="grid grid-cols-1 md:grid-cols-12 gap-3 items-end">
-        <div class="md:col-span-6 space-y-1">
-          <label class="text-[11px] font-semibold text-slate-300">Target Website / API Endpoint URL</label>
-          <input id="customUrlInput" type="url" value="https://jsonplaceholder.typicode.com/todos/1" oninput="updateSnippet()" placeholder="https://api.yourwebsite.com/v1/health" class="w-full bg-slate-900 border border-slate-700 rounded-lg px-3.5 py-2 text-xs text-white focus:outline-none focus:border-blue-500 font-mono" />
-        </div>
-
-        <div class="md:col-span-2 space-y-1">
-          <label class="text-[11px] font-semibold text-slate-300">HTTP Method</label>
-          <select id="customMethod" class="w-full bg-slate-900 border border-slate-700 rounded-lg px-2.5 py-2 text-xs text-white focus:outline-none focus:border-blue-500 font-mono">
-            <option value="GET">GET</option>
-            <option value="POST">POST</option>
-            <option value="HEAD">HEAD</option>
-          </select>
-        </div>
-
-        <div class="md:col-span-2 space-y-1">
-          <label class="text-[11px] font-semibold text-slate-300">Max Retries</label>
-          <select id="customRetries" class="w-full bg-slate-900 border border-slate-700 rounded-lg px-2.5 py-2 text-xs text-white focus:outline-none focus:border-blue-500 font-mono">
-            <option value="3" selected>3 Attempts (AWS Jitter)</option>
-            <option value="5">5 Attempts</option>
-            <option value="1">1 (No Retry)</option>
-          </select>
-        </div>
-
-        <div class="md:col-span-2 space-y-1">
-          <label class="text-[11px] font-semibold text-slate-300">Timeout Cap</label>
-          <select id="customTimeout" class="w-full bg-slate-900 border border-slate-700 rounded-lg px-2.5 py-2 text-xs text-white focus:outline-none focus:border-blue-500 font-mono">
-            <option value="3000" selected>3.0 Seconds</option>
-            <option value="1000">1.0 Second</option>
-            <option value="5000">5.0 Seconds</option>
-          </select>
-        </div>
-      </div>
-
-      <!-- ACTION BUTTONS & DYNAMIC INTEGRATION SNIPPET -->
-      <div class="flex flex-col lg:flex-row items-stretch lg:items-center justify-between gap-4 pt-1">
-        <div class="flex flex-wrap items-center gap-2.5">
-          <button id="btnTestCustom" onclick="testCustomUrl()" class="px-5 py-2.5 rounded-lg text-xs font-bold bg-blue-600 hover:bg-blue-500 text-white transition shadow-lg shadow-blue-600/30 active:scale-95 flex items-center gap-2">
-            <span>⚡</span> Test Website Live
-          </button>
-          <button onclick="copyPythonSnippet()" class="px-3.5 py-2 rounded-lg text-xs font-semibold bg-slate-700 hover:bg-slate-600 text-slate-200 transition active:scale-95 flex items-center gap-1.5">
-            <span>📋</span> Copy Python Code
-          </button>
-          <button onclick="copyCliCommand()" class="px-3.5 py-2 rounded-lg text-xs font-semibold bg-slate-700 hover:bg-slate-600 text-slate-200 transition active:scale-95 flex items-center gap-1.5">
-            <span>💻</span> Copy CLI Command
-          </button>
-        </div>
-
-        <!-- CODE BADGE PREVIEW -->
-        <div class="bg-slate-900/90 border border-slate-800 px-3.5 py-2 rounded-lg text-[11px] font-mono text-slate-300 overflow-x-auto">
-          <span class="text-purple-400">client</span> = <span class="text-blue-400">SelfHealingClient</span>(base_url="<span id="codeUrl" class="text-emerald-400">https://jsonplaceholder.typicode.com/todos/1</span>")
-        </div>
-      </div>
-    </section>
-
-    <!-- INTERACTIVE LAB: TWO COLUMN LAYOUT -->
-    <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
-
-      <!-- LEFT COLUMN: CONTROLS & CIRCUIT BREAKER MONITOR (5 COLS) -->
-      <div class="lg:col-span-5 space-y-6">
-
-        <!-- FAULT INJECTION CONTROLS -->
-        <div class="bg-slate-800/60 border border-slate-700/60 rounded-xl p-5 shadow-sm space-y-4">
-          <div class="flex items-center justify-between">
-            <h2 class="text-sm font-bold uppercase tracking-wider text-slate-200 flex items-center gap-2">
-              <span>⚡</span> Fault Injection Playground
-            </h2>
-            <span class="text-[11px] text-slate-400">Click to test response</span>
-          </div>
-
-          <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5 pt-1">
-            <button onclick="simulateCall('success')" class="px-3.5 py-2.5 rounded-lg text-xs font-semibold bg-emerald-600 hover:bg-emerald-500 text-white transition-all shadow-md shadow-emerald-600/20 active:scale-95 flex items-center justify-center gap-2">
-              <span>🟢</span> Normal Call (200 OK)
-            </button>
-            <button onclick="simulateCall('503')" class="px-3.5 py-2.5 rounded-lg text-xs font-semibold bg-rose-600 hover:bg-rose-500 text-white transition-all shadow-md shadow-rose-600/20 active:scale-95 flex items-center justify-center gap-2">
-              <span>🔥</span> 503 Outage (Auto-Retry)
-            </button>
-            <button onclick="simulateCall('429')" class="px-3.5 py-2.5 rounded-lg text-xs font-semibold bg-amber-600 hover:bg-amber-500 text-white transition-all shadow-md shadow-amber-600/20 active:scale-95 flex items-center justify-center gap-2">
-              <span>⏳</span> HTTP 429 (Retry-After)
-            </button>
-            <button onclick="simulateCall('timeout')" class="px-3.5 py-2.5 rounded-lg text-xs font-semibold bg-indigo-600 hover:bg-indigo-500 text-white transition-all shadow-md shadow-indigo-600/20 active:scale-95 flex items-center justify-center gap-2">
-              <span>⏱️</span> Network Timeout (Idempotent)
-            </button>
-          </div>
-
-          <div class="pt-2 flex items-center gap-2">
-            <button onclick="tripBreaker()" class="flex-1 px-3 py-2 rounded-lg text-xs font-semibold bg-red-950/80 hover:bg-red-900 border border-red-700/60 text-red-200 transition active:scale-95">
-              ⚠️ Force Trip Circuit Breaker
-            </button>
-            <button onclick="resetBreaker()" class="px-3 py-2 rounded-lg text-xs font-semibold bg-slate-700 hover:bg-slate-600 text-slate-200 transition active:scale-95">
-              🔄 Reset
-            </button>
-          </div>
-        </div>
-
-        <!-- VISUAL CIRCUIT BREAKER STATE MACHINE -->
-        <div class="bg-slate-800/60 border border-slate-700/60 rounded-xl p-5 shadow-sm space-y-4">
-          <div class="flex items-center justify-between">
-            <h2 class="text-sm font-bold uppercase tracking-wider text-slate-200 flex items-center gap-2">
-              <span>⚙️</span> Circuit Breaker FSM State
-            </h2>
-            <span id="breakerCooldown" class="text-xs font-mono font-bold text-slate-400">Cooldown: 0s</span>
-          </div>
-
-          <!-- ANIMATED STATE INDICATOR -->
-          <div class="p-4 rounded-xl border flex items-center justify-between transition-all" id="breakerBox" style="background-color: rgba(16, 185, 129, 0.1); border-color: rgba(16, 185, 129, 0.3);">
-            <div class="flex items-center gap-3">
-              <div id="breakerDot" class="w-4 h-4 rounded-full bg-emerald-400 animate-pulse-glow"></div>
-              <div>
-                <div id="breakerTitle" class="text-base font-extrabold text-emerald-400">CLOSED</div>
-                <div id="breakerDesc" class="text-[11px] text-slate-400">Normal operation. Traffic flows freely.</div>
-              </div>
-            </div>
-            <div class="text-right font-mono text-xs">
-              <div class="text-slate-400 text-[10px]">Failure Count</div>
-              <div id="failureCount" class="text-lg font-bold text-white">0 / 5</div>
-            </div>
-          </div>
-
-          <!-- STATE MACHINE ROADMAP -->
-          <div class="grid grid-cols-3 gap-2 text-center text-[10px] font-mono font-medium">
-            <div id="fsmClosed" class="p-2 rounded bg-emerald-950/60 border border-emerald-500/40 text-emerald-300 font-bold">1. CLOSED</div>
-            <div id="fsmOpen" class="p-2 rounded bg-slate-800 border border-slate-700 text-slate-500">2. OPEN (Fast-Fail)</div>
-            <div id="fsmHalfOpen" class="p-2 rounded bg-slate-800 border border-slate-700 text-slate-500">3. HALF-OPEN</div>
-          </div>
-        </div>
-
-      </div>
-
-      <!-- RIGHT COLUMN: REAL-TIME EXECUTION TIMELINE & LOGS (7 COLS) -->
-      <div class="lg:col-span-7 space-y-6">
-
-        <div class="bg-slate-800/60 border border-slate-700/60 rounded-xl p-5 shadow-sm flex flex-col h-full min-h-[460px]">
-          <div class="flex items-center justify-between pb-3 border-b border-slate-700/60">
-            <h2 class="text-sm font-bold uppercase tracking-wider text-slate-200 flex items-center gap-2">
-              <span>📜</span> Live Self-Healing Pipeline Timeline
-            </h2>
-            <button onclick="clearLogs()" class="text-xs text-slate-400 hover:text-white transition">Clear Logs</button>
-          </div>
-
-          <!-- LOG STREAM -->
-          <div id="logStream" class="flex-1 mt-4 font-mono text-xs space-y-2.5 overflow-y-auto max-h-[420px] pr-2 code-scroll">
-            <div class="p-3 rounded-lg bg-slate-900/80 border border-slate-800 text-slate-400">
-              <span class="text-blue-400 font-bold">[System Initialized]</span> SelfHealingClient listening on base_url: <span class="text-slate-200">https://api.mesh.local</span><br/>
-              <span class="text-slate-500 text-[10px]">Ready for fault injection. Click any button on the left to observe resilience actions.</span>
-            </div>
-          </div>
-        </div>
-
-      </div>
-
+      <button type="button" onclick="retryBackendConnection()" class="px-3 py-1.5 rounded-lg bg-amber-500/20 hover:bg-amber-500/30 border border-amber-400/40 text-amber-100 font-semibold whitespace-nowrap self-start sm:self-auto transition">
+        Retry Connection
+      </button>
     </div>
 
-    <!-- 🔬 DEEP PIPELINE INSPECTOR: WHAT THE PACKAGE ACTUALLY DOES -->
-    <section class="bg-slate-800/70 border border-slate-700/80 rounded-2xl p-5 md:p-6 shadow-xl space-y-5">
-      <div class="flex flex-col md:flex-row md:items-center justify-between gap-3 border-b border-slate-700/60 pb-4">
+    <!-- 3. ADVANCED KPI CARDS -->
+    <section id="overview" aria-label="Key resilience metrics" class="scroll-mt-24 grid grid-cols-2 md:grid-cols-3 xl:grid-cols-6 gap-3.5">
+      <!-- KPI 1 -->
+      <article class="glass-panel kpi-card rounded-xl p-4" style="--kpi-glow: rgba(59,130,246,0.75);">
+        <div class="flex items-center justify-between gap-2">
+          <span class="text-[11px] font-semibold uppercase tracking-wider text-slate-400">Total Requests</span>
+          <span class="p-1.5 rounded-lg bg-blue-500/10 text-blue-400 border border-blue-400/20">
+            <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 12h-4l-3 9L9 3l-3 9H2"/></svg>
+          </span>
+        </div>
+        <div id="kpiTotal" class="mt-2.5 text-2xl sm:text-[26px] font-bold tracking-tight text-white font-mono-tech">—</div>
+        <div class="mt-1 flex items-center justify-between gap-1 text-[11px] text-slate-400">
+          <span>Dispatched calls</span>
+          <span id="kpiTotalMeta" class="hidden font-mono-tech text-[10px] text-blue-300"></span>
+        </div>
+      </article>
+
+      <!-- KPI 2 -->
+      <article class="glass-panel kpi-card rounded-xl p-4" style="--kpi-glow: rgba(16,185,129,0.75);">
+        <div class="flex items-center justify-between gap-2">
+          <span class="text-[11px] font-semibold uppercase tracking-wider text-slate-400">Success Rate</span>
+          <span class="p-1.5 rounded-lg bg-emerald-500/10 text-emerald-400 border border-emerald-400/20">
+            <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20 6L9 17l-5-5"/></svg>
+          </span>
+        </div>
+        <div id="kpiSuccessRate" class="mt-2.5 text-2xl sm:text-[26px] font-bold tracking-tight text-emerald-300 font-mono-tech">—</div>
+        <div class="mt-1 flex items-center justify-between gap-1 text-[11px] text-slate-400">
+          <span>2xx &amp; recovered</span>
+          <span id="kpiSuccessTrend" class="hidden font-mono-tech text-[10px] px-1.5 py-0.5 rounded bg-emerald-500/10 text-emerald-300"></span>
+        </div>
+      </article>
+
+      <!-- KPI 3 -->
+      <article class="glass-panel kpi-card rounded-xl p-4" style="--kpi-glow: rgba(34,211,238,0.8);">
+        <div class="flex items-center justify-between gap-2">
+          <span class="text-[11px] font-semibold uppercase tracking-wider text-slate-400">Auto-Healed</span>
+          <span class="p-1.5 rounded-lg bg-cyan-500/10 text-cyan-300 border border-cyan-400/20">
+            <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 12a9 9 0 0 1 15.5-6.2L21 8"/><path d="M21 3v5h-5"/><path d="M21 12a9 9 0 0 1-15.5 6.2L3 16"/><path d="M3 21v-5h5"/></svg>
+          </span>
+        </div>
+        <div id="kpiHealed" class="mt-2.5 text-2xl sm:text-[26px] font-bold tracking-tight text-cyan-300 font-mono-tech">—</div>
+        <div class="mt-1 text-[11px] text-slate-400">Recovered after retry</div>
+      </article>
+
+      <!-- KPI 4 -->
+      <article class="glass-panel kpi-card rounded-xl p-4" style="--kpi-glow: rgba(245,158,11,0.8);">
+        <div class="flex items-center justify-between gap-2">
+          <span class="text-[11px] font-semibold uppercase tracking-wider text-slate-400">Retries Executed</span>
+          <span class="p-1.5 rounded-lg bg-amber-500/10 text-amber-300 border border-amber-400/20">
+            <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="23 4 23 10 17 10"/><path d="M20.49 15a9 9 0 1 1-2.12-9.36L23 10"/></svg>
+          </span>
+        </div>
+        <div id="kpiRetries" class="mt-2.5 text-2xl sm:text-[26px] font-bold tracking-tight text-amber-300 font-mono-tech">—</div>
+        <div class="mt-1 text-[11px] text-slate-400">Actual retry attempts</div>
+      </article>
+
+      <!-- KPI 5 -->
+      <article class="glass-panel kpi-card rounded-xl p-4" style="--kpi-glow: rgba(217,70,239,0.75);">
+        <div class="flex items-center justify-between gap-2">
+          <span class="text-[11px] font-semibold uppercase tracking-wider text-slate-400">Fallbacks Used</span>
+          <span class="p-1.5 rounded-lg bg-fuchsia-500/10 text-fuchsia-300 border border-fuchsia-400/20">
+            <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2L4 5v6c0 5 3.5 9.7 8 11 4.5-1.3 8-6 8-11V5l-8-3z"/></svg>
+          </span>
+        </div>
+        <div id="kpiFallbacks" class="mt-2.5 text-2xl sm:text-[26px] font-bold tracking-tight text-fuchsia-300 font-mono-tech">—</div>
+        <div class="mt-1 text-[11px] text-slate-400">Degraded responses</div>
+      </article>
+
+      <!-- KPI 6 -->
+      <article class="glass-panel kpi-card rounded-xl p-4" style="--kpi-glow: rgba(99,102,241,0.8);">
+        <div class="flex items-center justify-between gap-2">
+          <span class="text-[11px] font-semibold uppercase tracking-wider text-slate-400">Avg Pipeline Time</span>
+          <span class="p-1.5 rounded-lg bg-indigo-500/10 text-indigo-300 border border-indigo-400/20">
+            <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><polyline points="12 7 12 12 15 15"/></svg>
+          </span>
+        </div>
+        <div id="kpiLatency" class="mt-2.5 text-2xl sm:text-[26px] font-bold tracking-tight text-indigo-300 font-mono-tech">—</div>
+        <div class="mt-1 flex items-center justify-between gap-1 text-[11px] text-slate-400">
+          <span>Measured end-to-end</span>
+          <span id="kpiLatencyTrend" class="hidden font-mono-tech text-[10px] px-1.5 py-0.5 rounded bg-indigo-500/10 text-indigo-200"></span>
+        </div>
+      </article>
+    </section>
+
+    <!-- 4. API REQUEST CONTROL CENTER -->
+    <section id="testing" class="scroll-mt-24 glass-panel rounded-2xl p-5 sm:p-6 space-y-4">
+      <div class="flex flex-col md:flex-row md:items-center justify-between gap-3 border-b border-slate-800/80 pb-3.5">
         <div>
-          <h2 class="text-base font-extrabold text-white flex items-center gap-2">
-            <span>🔬</span> Deep Pipeline Inspector: What the Package Actually Does
+          <h2 class="text-sm sm:text-base font-bold text-white flex items-center gap-2">
+            <span class="w-2 h-2 rounded-full bg-cyan-400"></span>
+            API Request Control Center
           </h2>
-          <p class="text-xs text-slate-400">Step-by-step diagnostic breakdown of internal package operations during Success and Error handling.</p>
+          <p class="text-xs text-slate-400 mt-0.5">Dispatch requests through <code class="font-mono-tech text-cyan-300">SelfHealingClient</code> and inspect real routing, retry, backoff, and response telemetry.</p>
         </div>
-        
-        <!-- PATH TOGGLE TABS -->
-        <div class="flex items-center gap-1.5 bg-slate-900/80 p-1 rounded-xl border border-slate-700/60">
-          <button id="tabBtnSuccess" onclick="switchInspectorTab('success')" class="px-3.5 py-1.5 rounded-lg text-xs font-bold bg-emerald-500/20 text-emerald-400 border border-emerald-500/30 transition">
-            🟢 What Package Does on SUCCESS
-          </button>
-          <button id="tabBtnError" onclick="switchInspectorTab('error')" class="px-3.5 py-1.5 rounded-lg text-xs font-bold text-slate-400 hover:text-white transition">
-            🔥 What Package Does on ERROR
-          </button>
+        <div class="flex flex-wrap items-center gap-1.5">
+          <span class="text-[11px] text-slate-400 mr-1">Presets:</span>
+          <button type="button" onclick="applyPreset('https://jsonplaceholder.typicode.com/todos/1', 'GET', 3, 3.0)" class="px-2.5 py-1 rounded-md text-[11px] font-medium bg-slate-800/90 hover:bg-slate-700 border border-slate-700/80 text-slate-200 transition">JSONPlaceholder</button>
+          <button type="button" onclick="applyPreset('https://api.github.com', 'GET', 3, 3.0)" class="px-2.5 py-1 rounded-md text-[11px] font-medium bg-slate-800/90 hover:bg-slate-700 border border-slate-700/80 text-slate-200 transition">GitHub REST API</button>
+          <button type="button" onclick="applyDemoPreset('/demo/fail-once', 'GET', 3, 2.0)" class="px-2.5 py-1 rounded-md text-[11px] font-medium bg-cyan-950/60 hover:bg-cyan-900/60 border border-cyan-500/35 text-cyan-200 transition">Demo: Fail-Once</button>
+          <button type="button" onclick="applyDemoPreset('/demo/503', 'GET', 3, 2.0)" class="px-2.5 py-1 rounded-md text-[11px] font-medium bg-rose-950/60 hover:bg-rose-900/60 border border-rose-500/35 text-rose-200 transition">Demo: 503</button>
+          <button type="button" onclick="applyDemoPreset('/demo/429', 'GET', 3, 3.0)" class="px-2.5 py-1 rounded-md text-[11px] font-medium bg-amber-950/60 hover:bg-amber-900/60 border border-amber-500/35 text-amber-200 transition">Demo: 429</button>
         </div>
       </div>
 
-      <!-- TAB 1: SUCCESS PATH BREAKDOWN -->
-      <div id="inspectorSuccessPath" class="space-y-3">
-        <div class="grid grid-cols-1 md:grid-cols-5 gap-3">
-          <!-- Step 1 -->
-          <div class="bg-slate-900/80 border border-emerald-500/20 rounded-xl p-3.5 space-y-1.5">
-            <div class="text-[10px] font-mono text-emerald-400 font-bold uppercase tracking-wider">Step 1 • Pre-Flight</div>
-            <div class="text-xs font-bold text-white">Idempotency & Masking</div>
-            <p class="text-[11px] text-slate-400 leading-relaxed">
-              Validates HTTP method. Injects RFC UUID4 <code class="text-emerald-300">Idempotency-Key</code>. Masks Authorization tokens in memory.
-            </p>
-            <div class="text-[10px] text-slate-500 font-mono">Module: idempotency/guard.py</div>
-          </div>
-          <!-- Step 2 -->
-          <div class="bg-slate-900/80 border border-emerald-500/20 rounded-xl p-3.5 space-y-1.5">
-            <div class="text-[10px] font-mono text-emerald-400 font-bold uppercase tracking-wider">Step 2 • Routing</div>
-            <div class="text-xs font-bold text-white">Health-Aware Selection</div>
-            <p class="text-[11px] text-slate-400 leading-relaxed">
-              Queries <code class="text-emerald-300">HealthTracker</code>. Selects highest-scoring healthy node. Checks Circuit Breaker is <code class="text-emerald-300">CLOSED</code>.
-            </p>
-            <div class="text-[10px] text-slate-500 font-mono">Module: routing/router.py</div>
-          </div>
-          <!-- Step 3 -->
-          <div class="bg-slate-900/80 border border-emerald-500/20 rounded-xl p-3.5 space-y-1.5">
-            <div class="text-[10px] font-mono text-emerald-400 font-bold uppercase tracking-wider">Step 3 • Transport</div>
-            <div class="text-xs font-bold text-white">Zero-Overhead Dispatch</div>
-            <p class="text-[11px] text-slate-400 leading-relaxed">
-              Dispatches via HTTP connection pool. Enforces connection (5s) and read (30s) deadline ceilings using monotonic clock.
-            </p>
-            <div class="text-[10px] text-slate-500 font-mono">Module: transport/httpx_transport.py</div>
-          </div>
-          <!-- Step 4 -->
-          <div class="bg-slate-900/80 border border-emerald-500/20 rounded-xl p-3.5 space-y-1.5">
-            <div class="text-[10px] font-mono text-emerald-400 font-bold uppercase tracking-wider">Step 4 • Health Credit</div>
-            <div class="text-xs font-bold text-white">FSM Health Recording</div>
-            <p class="text-[11px] text-slate-400 leading-relaxed">
-              Validates 2xx status. If circuit was <code class="text-amber-300">HALF-OPEN</code>, registers canary success and resets breaker to <code class="text-emerald-300">CLOSED</code>.
-            </p>
-            <div class="text-[10px] text-slate-500 font-mono">Module: circuit_breaker/breaker.py</div>
-          </div>
-          <!-- Step 5 -->
-          <div class="bg-slate-900/80 border border-emerald-500/20 rounded-xl p-3.5 space-y-1.5">
-            <div class="text-[10px] font-mono text-emerald-400 font-bold uppercase tracking-wider">Step 5 • Telemetry</div>
-            <div class="text-xs font-bold text-white">Metrics Emission</div>
-            <p class="text-[11px] text-slate-400 leading-relaxed">
-              Records sub-millisecond execution duration (0.05ms) in OpenTelemetry span and increments Prometheus 200 counters.
-            </p>
-            <div class="text-[10px] text-slate-500 font-mono">Module: observability/manager.py</div>
-          </div>
+      <!-- REQUEST INPUTS -->
+      <div class="grid grid-cols-1 md:grid-cols-12 gap-3">
+        <div class="md:col-span-6 space-y-1.5">
+          <label for="reqUrl" class="block text-[11px] font-semibold text-slate-300 uppercase tracking-wider">Endpoint URL</label>
+          <input id="reqUrl" type="url" value="https://jsonplaceholder.typicode.com/todos/1" oninput="onUrlInputChange()" placeholder="https://api.example.com/v1/resource" class="w-full font-mono-tech text-xs bg-slate-950/80 border border-slate-700/90 focus:border-cyan-400 focus:ring-2 focus:ring-cyan-400/20 rounded-lg px-3.5 py-2.5 text-white placeholder-slate-500 outline-none transition" />
+        </div>
+        <div class="md:col-span-2 space-y-1.5">
+          <label for="reqMethod" class="block text-[11px] font-semibold text-slate-300 uppercase tracking-wider">HTTP Method</label>
+          <select id="reqMethod" onchange="onMethodManualChange()" class="w-full font-mono-tech text-xs bg-slate-950/80 border border-slate-700/90 focus:border-cyan-400 focus:ring-2 focus:ring-cyan-400/20 rounded-lg px-3 py-2.5 text-white outline-none transition">
+            <option value="GET">GET</option>
+            <option value="POST">POST</option>
+            <option value="PUT">PUT</option>
+            <option value="PATCH">PATCH</option>
+            <option value="DELETE">DELETE</option>
+            <option value="HEAD">HEAD</option>
+            <option value="OPTIONS">OPTIONS</option>
+          </select>
+        </div>
+        <div class="md:col-span-2 space-y-1.5">
+          <label for="reqRetries" class="block text-[11px] font-semibold text-slate-300 uppercase tracking-wider">Max Retries</label>
+          <select id="reqRetries" onchange="updateCodeSnippets()" class="w-full font-mono-tech text-xs bg-slate-950/80 border border-slate-700/90 focus:border-cyan-400 focus:ring-2 focus:ring-cyan-400/20 rounded-lg px-3 py-2.5 text-white outline-none transition">
+            <option value="1">1 (No Retry)</option>
+            <option value="2">2 Attempts</option>
+            <option value="3" selected>3 Attempts</option>
+            <option value="5">5 Attempts</option>
+          </select>
+        </div>
+        <div class="md:col-span-2 space-y-1.5">
+          <label for="reqTimeout" class="block text-[11px] font-semibold text-slate-300 uppercase tracking-wider">Timeout</label>
+          <select id="reqTimeout" onchange="updateCodeSnippets()" class="w-full font-mono-tech text-xs bg-slate-950/80 border border-slate-700/90 focus:border-cyan-400 focus:ring-2 focus:ring-cyan-400/20 rounded-lg px-3 py-2.5 text-white outline-none transition">
+            <option value="1.0">1.0s</option>
+            <option value="2.0">2.0s</option>
+            <option value="3.0" selected>3.0s</option>
+            <option value="5.0">5.0s</option>
+            <option value="10.0">10.0s</option>
+          </select>
         </div>
       </div>
 
-      <!-- TAB 2: ERROR PATH BREAKDOWN -->
-      <div id="inspectorErrorPath" class="hidden space-y-3">
-        <div class="grid grid-cols-1 md:grid-cols-5 gap-3">
-          <!-- Step 1 -->
-          <div class="bg-slate-900/80 border border-rose-500/20 rounded-xl p-3.5 space-y-1.5">
-            <div class="text-[10px] font-mono text-rose-400 font-bold uppercase tracking-wider">Phase 1 • Trap</div>
-            <div class="text-xs font-bold text-white">Interception & Classification</div>
-            <p class="text-[11px] text-slate-400 leading-relaxed">
-              Traps raw exception (503, 429, Timeout). <code class="text-rose-300">ErrorClassifier</code> determines if error is transient (retryable) or permanent.
-            </p>
-            <div class="text-[10px] text-slate-500 font-mono">Module: errors/classifier.py</div>
+      <!-- ACTION BAR -->
+      <div class="flex flex-wrap items-center justify-between gap-3 pt-1">
+        <div class="flex flex-wrap items-center gap-2.5">
+          <button id="btnSendRequest" type="button" onclick="sendConfiguredRequest()" class="inline-flex items-center gap-2 px-5 py-2.5 rounded-lg text-xs font-semibold text-white bg-gradient-to-r from-blue-600 to-cyan-500 hover:from-blue-500 hover:to-cyan-400 shadow-lg shadow-cyan-500/20 active:scale-[0.98] disabled:opacity-60 disabled:cursor-not-allowed transition">
+            <svg id="sendIcon" class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><line x1="22" y1="2" x2="11" y2="13"/><polygon points="22 2 15 22 11 13 2 9 22 2"/></svg>
+            <span id="sendLabel">Send Request</span>
+          </button>
+          <button id="btnAutoDetect" type="button" onclick="autoDetectMethods()" class="inline-flex items-center gap-1.5 px-3.5 py-2.5 rounded-lg text-xs font-medium bg-cyan-950/70 hover:bg-cyan-900/70 border border-cyan-500/35 text-cyan-200 disabled:opacity-60 disabled:cursor-not-allowed transition">
+            <svg id="detectIcon" class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+            <span id="detectLabel">Auto Detect</span>
+          </button>
+          <button type="button" onclick="toggleSpecUrlRow()" class="inline-flex items-center gap-1 px-2.5 py-2.5 rounded-lg text-[11px] font-medium bg-slate-900/80 hover:bg-slate-800 border border-slate-700/80 text-slate-400 hover:text-slate-200 transition" title="Optional OpenAPI / Swagger spec URL">
+            Spec URL
+          </button>
+          <button type="button" onclick="copyPythonExample()" class="inline-flex items-center gap-1.5 px-3.5 py-2.5 rounded-lg text-xs font-medium bg-slate-800/90 hover:bg-slate-700 border border-slate-700 text-slate-200 transition">
+            <svg class="w-3.5 h-3.5 text-cyan-300" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>
+            Copy Python Example
+          </button>
+          <button type="button" onclick="copyCliCommand()" class="inline-flex items-center gap-1.5 px-3.5 py-2.5 rounded-lg text-xs font-medium bg-slate-800/90 hover:bg-slate-700 border border-slate-700 text-slate-200 transition">
+            <svg class="w-3.5 h-3.5 text-emerald-300" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="4 17 10 11 4 5"/><line x1="12" y1="19" x2="20" y2="19"/></svg>
+            Copy CLI Command
+          </button>
+        </div>
+        <span id="lastRequestSummaryPill" class="hidden text-[11px] font-mono-tech px-3 py-1.5 rounded-lg border border-slate-700 bg-slate-900/90 text-slate-200"></span>
+      </div>
+
+      <!-- OPTIONAL OPENAPI SPEC URL (HIDDEN BY DEFAULT TO PRESERVE COMPACT LAYOUT) -->
+      <div id="specUrlRow" class="hidden rounded-lg border border-slate-800 bg-slate-950/60 px-3 py-2 flex flex-col sm:flex-row sm:items-center gap-2">
+        <label for="reqSpecUrl" class="text-[10px] font-semibold uppercase tracking-wider text-slate-400 shrink-0">OpenAPI / Swagger URL</label>
+        <input id="reqSpecUrl" type="url" placeholder="Optional — e.g. https://api.example.com/openapi.json" class="flex-1 min-w-0 font-mono-tech text-[11px] bg-[#050c19] border border-slate-700/80 focus:border-cyan-400 rounded-md px-2.5 py-1.5 text-slate-200 placeholder-slate-500 outline-none transition" />
+      </div>
+
+      <!-- COMPACT LIVE HTTP METHOD STATUS -->
+      <div id="methodStatusStrip" class="rounded-xl border border-slate-800 bg-[#050c19] px-3.5 py-2.5 space-y-2">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <div class="flex flex-wrap items-center gap-2 min-w-0">
+            <span class="text-[10px] font-semibold uppercase tracking-wider text-slate-500">HTTP Method Status</span>
+            <span id="msDetectBadge" class="font-mono-tech text-[10px] font-semibold px-2 py-0.5 rounded-full border border-slate-700 bg-slate-900 text-slate-400">Not Detected</span>
+            <span id="msSourceBadge" class="font-mono-tech text-[10px] px-2 py-0.5 rounded-full border border-slate-800 bg-slate-900/70 text-slate-400">Manual Selection</span>
           </div>
-          <!-- Step 2 -->
-          <div class="bg-slate-900/80 border border-rose-500/20 rounded-xl p-3.5 space-y-1.5">
-            <div class="text-[10px] font-mono text-rose-400 font-bold uppercase tracking-wider">Phase 2 • Circuit FSM</div>
-            <div class="text-xs font-bold text-white">Failure Accounting</div>
-            <p class="text-[11px] text-slate-400 leading-relaxed">
-              Increments failure counter in rolling window. If failures ≥ 5, trips breaker to <code class="text-rose-400 font-bold">OPEN</code> to shed load immediately.
-            </p>
-            <div class="text-[10px] text-slate-500 font-mono">Module: circuit_breaker/breaker.py</div>
+          <div id="msDetectedList" class="flex flex-wrap items-center gap-1 text-[10px] font-mono-tech text-slate-500">—</div>
+        </div>
+        <div class="grid grid-cols-2 lg:grid-cols-5 gap-x-3 gap-y-1 text-[11px] font-mono-tech">
+          <div class="col-span-2 lg:col-span-1 truncate"><span class="text-slate-500">Endpoint: </span><span id="msEndpoint" class="text-slate-300">—</span></div>
+          <div><span class="text-slate-500">Selected: </span><span id="msSelected" class="text-cyan-300 font-semibold">GET</span></div>
+          <div><span class="text-slate-500">Last Used: </span><span id="msLastMethod" class="text-slate-200">—</span></div>
+          <div><span class="text-slate-500">Last Req: </span><span id="msLastTime" class="text-slate-300">—</span></div>
+          <div><span class="text-slate-500">HTTP: </span><span id="msLastHttp" class="text-slate-300">—</span></div>
+        </div>
+        <div id="msNotice" class="hidden text-[11px] text-amber-300/90 leading-snug"></div>
+      </div>
+
+      <!-- SYNCED CODE SNIPPETS -->
+      <div class="grid grid-cols-1 lg:grid-cols-2 gap-3 pt-1">
+        <div class="rounded-xl border border-slate-800 bg-[#050c19] p-3 overflow-x-auto thin-scroll">
+          <div class="text-[10px] font-semibold uppercase tracking-wider text-slate-500 mb-1.5">Python SDK Snippet (Synced)</div>
+          <pre id="pythonSnippet" class="font-mono-tech text-[11px] leading-relaxed text-slate-300 m-0"></pre>
+        </div>
+        <div class="rounded-xl border border-slate-800 bg-[#050c19] p-3 overflow-x-auto thin-scroll">
+          <div class="flex items-center justify-between mb-1.5">
+            <span class="text-[10px] font-semibold uppercase tracking-wider text-slate-500">CLI Command (Synced)</span>
+            <span class="text-[10px] font-mono-tech text-slate-500">test_website.py</span>
           </div>
-          <!-- Step 3 -->
-          <div class="bg-slate-900/80 border border-rose-500/20 rounded-xl p-3.5 space-y-1.5">
-            <div class="text-[10px] font-mono text-rose-400 font-bold uppercase tracking-wider">Phase 3 • Backoff</div>
-            <div class="text-xs font-bold text-white">AWS Full Jitter Delay</div>
-            <p class="text-[11px] text-slate-400 leading-relaxed">
-              Computes exponential delay with randomized jitter (<code class="text-amber-300">random(0, base_delay * 2^attempt)</code>) or parses <code class="text-amber-300">Retry-After</code> to prevent thundering herds.
-            </p>
-            <div class="text-[10px] text-slate-500 font-mono">Module: retry/jitter.py</div>
+          <pre id="cliSnippet" class="font-mono-tech text-[11px] leading-relaxed text-emerald-300 m-0"></pre>
+        </div>
+      </div>
+
+      <!-- LAST RESPONSE SUMMARY -->
+      <div id="lastResponseCard" class="hidden rounded-xl border border-slate-800/90 bg-slate-950/60 p-4 space-y-2 animate-fade-in">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <div class="flex items-center gap-2 flex-wrap">
+            <span id="respOutcomeBadge" class="text-[11px] font-mono-tech font-bold px-2 py-0.5 rounded-full"></span>
+            <span id="respSimBadge" class="hidden sim-badge">SIMULATED</span>
+            <span id="respStatusMeta" class="text-xs font-mono-tech text-slate-300"></span>
           </div>
-          <!-- Step 4 -->
-          <div class="bg-slate-900/80 border border-rose-500/20 rounded-xl p-3.5 space-y-1.5">
-            <div class="text-[10px] font-mono text-rose-400 font-bold uppercase tracking-wider">Phase 4 • Healing</div>
-            <div class="text-xs font-bold text-white">Idempotent Re-Dispatch</div>
-            <p class="text-[11px] text-slate-400 leading-relaxed">
-              Re-attempts call with guaranteed identical <code class="text-cyan-300">Idempotency-Key</code>. If primary node is dead, automatically fails over to secondary healthy node.
-            </p>
-            <div class="text-[10px] text-slate-500 font-mono">Module: client/sync_client.py</div>
+          <span id="respTimingMeta" class="text-[11px] font-mono-tech text-slate-400"></span>
+        </div>
+        <pre id="respPayloadPreview" class="font-mono-tech text-[11px] text-slate-300 bg-[#040914] border border-slate-800/90 rounded-lg p-3 max-h-36 overflow-auto thin-scroll m-0 whitespace-pre-wrap break-all"></pre>
+      </div>
+    </section>
+
+    <!-- 5. LIVE RESILIENCE PIPELINE — MAIN CENTERPIECE -->
+    <section id="pipeline" class="scroll-mt-24 glass-centerpiece rounded-2xl p-5 sm:p-6 space-y-5">
+      <div class="flex flex-col md:flex-row md:items-center justify-between gap-3 border-b border-slate-800/80 pb-4">
+        <div>
+          <h2 class="text-base sm:text-lg font-bold text-white flex items-center gap-2">
+            <svg class="w-4 h-4 text-cyan-300" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="5" cy="12" r="2.5"/><circle cx="19" cy="6" r="2.5"/><circle cx="19" cy="18" r="2.5"/><line x1="7.5" y1="11.2" x2="16.5" y2="6.8"/><line x1="7.5" y1="12.8" x2="16.5" y2="17.2"/></svg>
+            Live Resilience Pipeline
+          </h2>
+          <p class="text-xs text-slate-400 mt-0.5">Click any stage to inspect technical module behavior and actual execution details. Recovery stages activate only when triggered.</p>
+        </div>
+        <div class="flex items-center gap-2 flex-wrap text-[11px]">
+          <span id="pipelineModeTag" class="px-2.5 py-1 rounded-full border border-slate-700 bg-slate-900/80 text-slate-400 font-mono-tech">Awaiting request</span>
+          <span class="inline-flex items-center gap-1 text-slate-400"><span class="w-2 h-2 rounded-full bg-emerald-400"></span>OK</span>
+          <span class="inline-flex items-center gap-1 text-slate-400"><span class="w-2 h-2 rounded-full bg-cyan-400"></span>Recovered</span>
+          <span class="inline-flex items-center gap-1 text-slate-400"><span class="w-2 h-2 rounded-full bg-amber-400"></span>Warning</span>
+          <span class="inline-flex items-center gap-1 text-slate-400"><span class="w-2 h-2 rounded-full bg-rose-500"></span>Failed</span>
+          <span class="inline-flex items-center gap-1 text-slate-400"><span class="w-2 h-2 rounded-full bg-slate-600"></span>Skipped</span>
+        </div>
+      </div>
+
+      <!-- PRIMARY FLOW -->
+      <div class="space-y-2.5">
+        <div class="flex items-center justify-between">
+          <span class="text-[11px] font-semibold uppercase tracking-wider text-cyan-300">Primary Execution Path</span>
+          <span id="primaryPathTiming" class="text-[11px] font-mono-tech text-slate-400"></span>
+        </div>
+        <div id="primaryPipelineRow" class="flex flex-col lg:flex-row lg:items-stretch gap-2"></div>
+      </div>
+
+      <!-- CONDITIONAL RECOVERY FLOW -->
+      <div class="space-y-2.5 pt-2 border-t border-slate-800/70">
+        <div class="flex items-center justify-between gap-2 flex-wrap">
+          <span class="text-[11px] font-semibold uppercase tracking-wider text-amber-300">Conditional Recovery Path</span>
+          <span id="recoveryPathHint" class="text-[11px] text-slate-400">Activates only when errors, retries, rate limits, failover, or fallbacks occur.</span>
+        </div>
+        <div id="recoveryPipelineRow" class="flex flex-col lg:flex-row lg:items-stretch gap-2"></div>
+      </div>
+
+      <!-- CLICK-TO-INSPECT STAGE DETAILS -->
+      <div id="stageInspector" class="rounded-xl border border-slate-800 bg-[#050c19]/90 p-4 space-y-2">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <div class="flex items-center gap-2 flex-wrap">
+            <span id="inspectorTitle" class="text-sm font-semibold text-white">Select any pipeline node to inspect</span>
+            <span id="inspectorStatus" class="hidden text-[10px] font-mono-tech font-bold px-2 py-0.5 rounded-full uppercase"></span>
           </div>
-          <!-- Step 5 -->
-          <div class="bg-slate-900/80 border border-rose-500/20 rounded-xl p-3.5 space-y-1.5">
-            <div class="text-[10px] font-mono text-rose-400 font-bold uppercase tracking-wider">Phase 5 • Fallback</div>
-            <div class="text-xs font-bold text-white">Graceful Degradation</div>
-            <p class="text-[11px] text-slate-400 leading-relaxed">
-              If retries exhaust or breaker is OPEN, triggers <code class="text-purple-300">FallbackHandler</code> to serve cached/synthetic response in 23.9 µs without crashing the app!
-            </p>
-            <div class="text-[10px] text-slate-500 font-mono">Module: fallback/handler.py</div>
+          <span id="inspectorModule" class="text-[11px] font-mono-tech text-cyan-300"></span>
+        </div>
+        <p id="inspectorDesc" class="text-xs text-slate-400 leading-relaxed m-0">Run a request or simulation above, then click a node to see its role, actual execution status, timing, and captured metadata.</p>
+        <pre id="inspectorDetails" class="hidden font-mono-tech text-[11px] text-slate-300 bg-[#030711] border border-slate-800 rounded-lg p-3 max-h-44 overflow-auto thin-scroll m-0"></pre>
+      </div>
+    </section>
+
+    <!-- 6. TOPOLOGY + CIRCUIT BREAKER (TWO COLUMN) -->
+    <div class="grid grid-cols-1 xl:grid-cols-12 gap-6">
+
+      <!-- API TOPOLOGY VISUALIZATION (7 COLS) -->
+      <section id="topology" class="xl:col-span-7 scroll-mt-24 glass-panel rounded-2xl p-5 sm:p-6 space-y-4">
+        <div class="flex flex-wrap items-center justify-between gap-2 border-b border-slate-800/80 pb-3">
+          <div>
+            <h2 class="text-sm sm:text-base font-bold text-white">API Topology Visualization</h2>
+            <p class="text-xs text-slate-400">Live request path from application through <code class="font-mono-tech text-cyan-300">HealthAwareRouter</code> to measured endpoints.</p>
           </div>
+          <span id="routingStrategyBadge" class="text-[11px] font-mono-tech px-2.5 py-1 rounded-full bg-slate-800 border border-slate-700 text-slate-300">Strategy: priority</span>
+        </div>
+
+        <div id="failoverAlert" class="hidden rounded-lg border border-amber-500/35 bg-amber-500/10 px-3 py-2 text-xs text-amber-200">
+          Failover event detected during the latest request — traffic routed to an alternate healthy endpoint.
+        </div>
+
+        <!-- TOPOLOGY FLOW -->
+        <div class="grid grid-cols-1 md:grid-cols-12 gap-3 items-center py-2">
+          <!-- Static Logical Entry Nodes -->
+          <div class="md:col-span-2 rounded-xl border border-blue-500/30 bg-blue-950/30 p-3 text-center">
+            <div class="text-[10px] font-mono-tech uppercase text-blue-300">Caller</div>
+            <div class="text-xs font-semibold text-white mt-0.5">Application</div>
+          </div>
+          <div class="hidden md:flex md:col-span-1 justify-center text-cyan-400/70 font-mono-tech">→</div>
+
+          <div class="md:col-span-3 rounded-xl border border-cyan-500/35 bg-cyan-950/30 p-3 text-center">
+            <div class="text-[10px] font-mono-tech uppercase text-cyan-300">Resilience Layer</div>
+            <div class="text-xs font-semibold text-white mt-0.5">SelfHealingClient</div>
+          </div>
+          <div class="hidden md:flex md:col-span-1 justify-center text-cyan-400/70 font-mono-tech">→</div>
+
+          <div class="md:col-span-2 rounded-xl border border-indigo-500/35 bg-indigo-950/30 p-3 text-center">
+            <div class="text-[10px] font-mono-tech uppercase text-indigo-300">Routing</div>
+            <div class="text-xs font-semibold text-white mt-0.5">Endpoint Router</div>
+          </div>
+          <div class="hidden md:flex md:col-span-1 justify-center text-cyan-400/70 font-mono-tech">→</div>
+
+          <div class="md:col-span-2 rounded-xl border border-emerald-500/30 bg-emerald-950/20 p-3 text-center">
+            <div class="text-[10px] font-mono-tech uppercase text-emerald-300">Targets</div>
+            <div id="topologyCount" class="text-xs font-semibold text-white mt-0.5">0 tracked</div>
+          </div>
+        </div>
+
+        <!-- REAL ENDPOINT CARDS -->
+        <div id="topologyEndpoints" class="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-1"></div>
+      </section>
+
+      <!-- CIRCUIT BREAKER CONTROL CENTER (5 COLS) -->
+      <section class="xl:col-span-5 glass-panel rounded-2xl p-5 sm:p-6 space-y-4">
+        <div class="flex flex-wrap items-center justify-between gap-2 border-b border-slate-800/80 pb-3">
+          <div>
+            <h2 class="text-sm sm:text-base font-bold text-white">Circuit Breaker Control Center</h2>
+            <p class="text-xs text-slate-400">Thread-safe <code class="font-mono-tech">CLOSED → OPEN → HALF_OPEN</code> state machine.</p>
+          </div>
+          <span id="cbCooldownBadge" class="font-mono-tech text-[11px] font-semibold px-2.5 py-1 rounded-full bg-slate-800 border border-slate-700 text-slate-300">Cooldown: —</span>
+        </div>
+
+        <!-- STATE STEPPER -->
+        <div class="grid grid-cols-3 gap-2">
+          <div id="cbStateClosed" class="rounded-xl p-3 border text-center transition-all">
+            <div class="text-[11px] font-mono-tech font-bold">CLOSED</div>
+            <div class="text-[10px] text-slate-400 mt-0.5">Traffic allowed</div>
+          </div>
+          <div id="cbStateOpen" class="rounded-xl p-3 border text-center transition-all">
+            <div class="text-[11px] font-mono-tech font-bold">OPEN</div>
+            <div class="text-[10px] text-slate-400 mt-0.5">Fast-fail active</div>
+          </div>
+          <div id="cbStateHalf" class="rounded-xl p-3 border text-center transition-all">
+            <div class="text-[11px] font-mono-tech font-bold">HALF_OPEN</div>
+            <div class="text-[10px] text-slate-400 mt-0.5">Canary probe</div>
+          </div>
+        </div>
+
+        <!-- BREAKER METRICS -->
+        <div class="grid grid-cols-3 gap-2.5 text-center">
+          <div class="rounded-lg bg-slate-950/70 border border-slate-800 p-2.5">
+            <div class="text-[10px] uppercase tracking-wider text-slate-500">Failures</div>
+            <div id="cbFailures" class="text-sm font-mono-tech font-bold text-white mt-0.5">0 / 5</div>
+          </div>
+          <div class="rounded-lg bg-slate-950/70 border border-slate-800 p-2.5">
+            <div class="text-[10px] uppercase tracking-wider text-slate-500">Window Size</div>
+            <div id="cbWindow" class="text-sm font-mono-tech font-bold text-slate-200 mt-0.5">10</div>
+          </div>
+          <div class="rounded-lg bg-slate-950/70 border border-slate-800 p-2.5">
+            <div class="text-[10px] uppercase tracking-wider text-slate-500">Recovery</div>
+            <div id="cbTimeout" class="text-sm font-mono-tech font-bold text-cyan-300 mt-0.5">10s</div>
+          </div>
+        </div>
+
+        <div class="flex items-center justify-between text-[11px] text-slate-400 px-1">
+          <span>Last successful request:</span>
+          <span id="cbLastSuccess" class="font-mono-tech text-slate-300">—</span>
+        </div>
+
+        <!-- TRANSITION HISTORY -->
+        <div class="space-y-1.5">
+          <div class="text-[11px] font-semibold uppercase tracking-wider text-slate-400">State Transition History</div>
+          <div id="cbTransitions" class="space-y-1.5 max-h-36 overflow-y-auto thin-scroll pr-1">
+            <div class="text-xs text-slate-500 bg-slate-950/60 border border-slate-800/80 rounded-lg px-3 py-2">No transitions recorded yet.</div>
+          </div>
+        </div>
+      </section>
+    </div>
+
+    <!-- 7. FAILURE SIMULATION PLAYGROUND + LIVE OBSERVABILITY CENTER -->
+    <div class="grid grid-cols-1 xl:grid-cols-12 gap-6">
+
+      <!-- FAILURE SIMULATION PLAYGROUND (5 COLS) -->
+      <section id="playground" class="xl:col-span-5 scroll-mt-24 glass-panel rounded-2xl p-5 sm:p-6 space-y-4">
+        <div class="flex items-center justify-between gap-2 border-b border-slate-800/80 pb-3">
+          <div>
+            <h2 class="text-sm sm:text-base font-bold text-white flex items-center gap-2">
+              Failure Simulation Playground
+              <span class="sim-badge">SIMULATED</span>
+            </h2>
+            <p class="text-xs text-slate-400 mt-0.5">Deterministic local fault scenarios executed through the resilience pipeline.</p>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+          <button type="button" data-sim="normal" onclick="runSimulation('normal', this)" class="sim-btn p-3 rounded-xl text-left border border-emerald-500/30 bg-emerald-500/10 hover:bg-emerald-500/18 transition active:scale-[0.98]">
+            <div class="text-xs font-semibold text-emerald-300">Normal Request</div>
+            <div class="text-[11px] text-slate-400 mt-0.5">HTTP 200 healthy baseline</div>
+          </button>
+
+          <button type="button" data-sim="fail_once" onclick="runSimulation('fail_once', this)" class="sim-btn p-3 rounded-xl text-left border border-cyan-500/35 bg-cyan-500/10 hover:bg-cyan-500/18 transition active:scale-[0.98]">
+            <div class="text-xs font-semibold text-cyan-300">Fail-Once → Heal</div>
+            <div class="text-[11px] text-slate-400 mt-0.5">Deterministic 503 then 200</div>
+          </button>
+
+          <button type="button" data-sim="503" onclick="runSimulation('503', this)" class="sim-btn p-3 rounded-xl text-left border border-rose-500/30 bg-rose-500/10 hover:bg-rose-500/18 transition active:scale-[0.98]">
+            <div class="text-xs font-semibold text-rose-300">Temporary 503 Failure</div>
+            <div class="text-[11px] text-slate-400 mt-0.5">Retries + breaker accounting</div>
+          </button>
+
+          <button type="button" data-sim="429" onclick="runSimulation('429', this)" class="sim-btn p-3 rounded-xl text-left border border-amber-500/35 bg-amber-500/10 hover:bg-amber-500/18 transition active:scale-[0.98]">
+            <div class="text-xs font-semibold text-amber-300">HTTP 429 Rate Limit</div>
+            <div class="text-[11px] text-slate-400 mt-0.5">Honors Retry-After: 1s</div>
+          </button>
+
+          <button type="button" data-sim="timeout" onclick="runSimulation('timeout', this)" class="sim-btn p-3 rounded-xl text-left border border-indigo-500/35 bg-indigo-500/10 hover:bg-indigo-500/18 transition active:scale-[0.98]">
+            <div class="text-xs font-semibold text-indigo-300">Timeout Scenario</div>
+            <div class="text-[11px] text-slate-400 mt-0.5">Slow backend exceeds 0.5s cap</div>
+          </button>
+
+          <button type="button" data-sim="persistent_error" onclick="runSimulation('persistent_error', this)" class="sim-btn p-3 rounded-xl text-left border border-fuchsia-500/30 bg-fuchsia-500/10 hover:bg-fuchsia-500/18 transition active:scale-[0.98]">
+            <div class="text-xs font-semibold text-fuchsia-300">Persistent Failure</div>
+            <div class="text-[11px] text-slate-400 mt-0.5">500 exhausts retries → Fallback</div>
+          </button>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-2 pt-2 border-t border-slate-800/80">
+          <button type="button" onclick="tripBreaker()" class="px-3 py-2.5 rounded-lg text-xs font-semibold border border-rose-500/40 bg-rose-950/60 hover:bg-rose-900/70 text-rose-200 transition active:scale-[0.98]">
+            Force Trip Breaker
+          </button>
+          <button type="button" onclick="runSimulation('recovery', this)" class="px-3 py-2.5 rounded-lg text-xs font-semibold border border-teal-500/40 bg-teal-950/60 hover:bg-teal-900/70 text-teal-200 transition active:scale-[0.98]">
+            Recovery Probe
+          </button>
+          <button type="button" onclick="resetBreaker()" class="px-3 py-2.5 rounded-lg text-xs font-semibold border border-slate-700 bg-slate-800/90 hover:bg-slate-700 text-slate-200 transition active:scale-[0.98]">
+            Reset Breaker
+          </button>
+        </div>
+
+        <div id="simResultNote" class="hidden rounded-xl border border-slate-800 bg-[#050c19] p-3 text-xs text-slate-300 leading-relaxed"></div>
+      </section>
+
+      <!-- LIVE OBSERVABILITY CENTER (7 COLS) -->
+      <section id="observability" class="xl:col-span-7 scroll-mt-24 glass-panel rounded-2xl p-5 sm:p-6 flex flex-col space-y-4">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2.5 border-b border-slate-800/80 pb-3">
+          <div>
+            <h2 class="text-sm sm:text-base font-bold text-white">Live Observability Center</h2>
+            <p class="text-xs text-slate-400">Credential-masked event stream emitted during real pipeline execution.</p>
+          </div>
+          <div class="flex items-center gap-1.5 flex-wrap">
+            <button type="button" data-filter="all" onclick="setEventFilter('all')" class="evt-filter px-2.5 py-1 rounded-md text-[11px] font-semibold bg-cyan-500/15 text-cyan-300 border border-cyan-400/35">All Events</button>
+            <button type="button" data-filter="success" onclick="setEventFilter('success')" class="evt-filter px-2.5 py-1 rounded-md text-[11px] font-medium bg-slate-800/80 text-slate-400 border border-slate-700/80 hover:text-slate-200">Success</button>
+            <button type="button" data-filter="warning" onclick="setEventFilter('warning')" class="evt-filter px-2.5 py-1 rounded-md text-[11px] font-medium bg-slate-800/80 text-slate-400 border border-slate-700/80 hover:text-slate-200">Warning</button>
+            <button type="button" data-filter="error" onclick="setEventFilter('error')" class="evt-filter px-2.5 py-1 rounded-md text-[11px] font-medium bg-slate-800/80 text-slate-400 border border-slate-700/80 hover:text-slate-200">Error</button>
+            <button type="button" onclick="clearAllHistory()" class="px-2.5 py-1 rounded-md text-[11px] font-medium bg-slate-900 hover:bg-slate-800 text-slate-400 hover:text-rose-300 border border-slate-800 transition">Clear</button>
+          </div>
+        </div>
+
+        <div class="overflow-x-auto thin-scroll max-h-[370px] overflow-y-auto rounded-xl border border-slate-800/90 bg-[#050b16]">
+          <table class="w-full text-left border-collapse min-w-[560px]">
+            <thead class="sticky top-0 bg-[#081224] border-b border-slate-800 text-[10px] font-semibold uppercase tracking-wider text-slate-400">
+              <tr>
+                <th class="px-3 py-2.5">Timestamp</th>
+                <th class="px-3 py-2.5">Event</th>
+                <th class="px-3 py-2.5">Attempt</th>
+                <th class="px-3 py-2.5">Status</th>
+                <th class="px-3 py-2.5 text-right">Duration</th>
+              </tr>
+            </thead>
+            <tbody id="eventTableBody" class="divide-y divide-slate-800/60 text-xs">
+              <tr>
+                <td colspan="5" class="px-4 py-10 text-center text-slate-500">No events recorded yet. Dispatch a request or run a simulation to populate the live stream.</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+    </div>
+
+    <!-- 8. ADVANCED PERFORMANCE VISUALIZATION (REAL DATA SVG CHARTS) -->
+    <section id="analytics" class="scroll-mt-24 glass-panel rounded-2xl p-5 sm:p-6 space-y-5">
+      <div class="flex flex-wrap items-center justify-between gap-2 border-b border-slate-800/80 pb-3">
+        <div>
+          <h2 class="text-sm sm:text-base font-bold text-white">Performance &amp; Resilience Analytics</h2>
+          <p class="text-xs text-slate-400">Rendered strictly from collected session telemetry. Charts remain empty until real requests run.</p>
+        </div>
+        <span id="analyticsCount" class="font-mono-tech text-[11px] text-slate-400">0 data points</span>
+      </div>
+
+      <div class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-4">
+        <!-- Chart 1: Request Volume -->
+        <div class="rounded-xl border border-slate-800/90 bg-[#050c19]/85 p-4 space-y-2">
+          <div class="flex items-center justify-between">
+            <h3 class="text-xs font-semibold text-slate-200">Request Volume</h3>
+            <span class="text-[10px] font-mono-tech text-slate-500">By sequence</span>
+          </div>
+          <div id="chartVolume" class="h-44 flex items-center justify-center"></div>
+        </div>
+
+        <!-- Chart 2: Outcome Distribution -->
+        <div class="rounded-xl border border-slate-800/90 bg-[#050c19]/85 p-4 space-y-2">
+          <div class="flex items-center justify-between">
+            <h3 class="text-xs font-semibold text-slate-200">Outcome Distribution</h3>
+            <span class="text-[10px] font-mono-tech text-slate-500">Success / Healed / Fallback / Error</span>
+          </div>
+          <div id="chartOutcomes" class="h-44 flex items-center justify-center"></div>
+        </div>
+
+        <!-- Chart 3: Latency Trend -->
+        <div class="rounded-xl border border-slate-800/90 bg-[#050c19]/85 p-4 space-y-2">
+          <div class="flex items-center justify-between">
+            <h3 class="text-xs font-semibold text-slate-200">Pipeline Latency Trend</h3>
+            <span class="text-[10px] font-mono-tech text-slate-500">ms</span>
+          </div>
+          <div id="chartLatency" class="h-44 flex items-center justify-center"></div>
+        </div>
+
+        <!-- Chart 4: Retry Frequency -->
+        <div class="rounded-xl border border-slate-800/90 bg-[#050c19]/85 p-4 space-y-2">
+          <div class="flex items-center justify-between">
+            <h3 class="text-xs font-semibold text-slate-200">Retry Frequency</h3>
+            <span class="text-[10px] font-mono-tech text-slate-500">Retries / request</span>
+          </div>
+          <div id="chartRetries" class="h-44 flex items-center justify-center"></div>
+        </div>
+
+        <!-- Chart 5: Recovery Count -->
+        <div class="rounded-xl border border-slate-800/90 bg-[#050c19]/85 p-4 space-y-2">
+          <div class="flex items-center justify-between">
+            <h3 class="text-xs font-semibold text-slate-200">Cumulative Recoveries</h3>
+            <span class="text-[10px] font-mono-tech text-slate-500">Auto-healed + Fallback</span>
+          </div>
+          <div id="chartRecoveries" class="h-44 flex items-center justify-center"></div>
+        </div>
+
+        <!-- Chart 6: Endpoint Availability -->
+        <div class="rounded-xl border border-slate-800/90 bg-[#050c19]/85 p-4 space-y-2">
+          <div class="flex items-center justify-between">
+            <h3 class="text-xs font-semibold text-slate-200">Measured Endpoint Availability</h3>
+            <span class="text-[10px] font-mono-tech text-slate-500">%</span>
+          </div>
+          <div id="chartAvailability" class="h-44 flex items-center justify-center overflow-y-auto thin-scroll"></div>
         </div>
       </div>
     </section>
 
+    <footer class="border-t border-slate-800/70 pt-4 pb-8 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-2 text-[11px] text-slate-500">
+      <div>Self-Healing API Resilience Mesh • Package <span id="footerVersion" class="font-mono-tech text-slate-400">v0.1.0</span></div>
+      <div>No synthetic baselines • Credentials masked via <code class="font-mono-tech text-slate-400">SecretMasker</code></div>
+    </footer>
   </main>
 
   <script>
-    // System state
-    let stats = { total: 0, success: 0, healed: 0, retries: 0, fallbacks: 0, latencies: [] };
-    let breaker = { state: 'CLOSED', failures: 0, threshold: 5, recoveryTimer: 0, timerInterval: null };
+    "use strict";
 
-    function log(type, msg, meta = '') {
-      const stream = document.getElementById('logStream');
-      const time = new Date().toLocaleTimeString();
-      let colorClass = 'text-slate-300';
-      let borderClass = 'border-slate-800';
-      let icon = '🔹';
+    // Default pipeline blueprints (displayed in idle state before first request)
+    const DEFAULT_PRIMARY_NODES = [
+      { id: "application", label: "Application", module: "Request origin", status: "idle", duration_ms: null, description: "Dispatches HTTP requests into SelfHealingClient with configured timeout, retry, and circuit policies.", details: {} },
+      { id: "validation", label: "Request Validation", module: "config/validator.py · idempotency/guard.py", status: "idle", duration_ms: null, description: "Validates policy settings and applies Idempotency-Key safety checks before retries.", details: {} },
+      { id: "routing", label: "Health-Aware Routing", module: "routing/router.py · health/health.py", status: "idle", duration_ms: null, description: "Selects a healthy endpoint and consults the per-endpoint CircuitBreaker state machine.", details: {} },
+      { id: "transport", label: "HTTP Transport", module: "transport/httpx_transport.py", status: "idle", duration_ms: null, description: "Executes actual HTTP calls over httpx with connect, read, and total timeout ceilings.", details: {} },
+      { id: "circuit_breaker", label: "Circuit Breaker / Health", module: "circuit_breaker/breaker.py", status: "idle", duration_ms: null, description: "Records request success/failure into the CLOSED → OPEN → HALF_OPEN state machine and HealthTracker.", details: {} },
+      { id: "observability", label: "Observability", module: "observability/manager.py · utils/masking.py", status: "idle", duration_ms: null, description: "Emits structured events, optional Prometheus/OTel hooks, and masks credentials via SecretMasker.", details: {} }
+    ];
 
-      if (type === 'SUCCESS') { colorClass = 'text-emerald-400'; borderClass = 'border-emerald-900/60'; icon = '✅'; }
-      else if (type === 'SUCCESS (AUTO-HEALED)') { colorClass = 'text-cyan-400'; borderClass = 'border-cyan-500/40'; icon = '✅'; }
-      else if (type === 'SUCCESS (FALLBACK)') { colorClass = 'text-purple-300'; borderClass = 'border-purple-500/40'; icon = '🛡️'; }
-      else if (type === 'RETRY') { colorClass = 'text-amber-400'; borderClass = 'border-amber-900/60'; icon = '🔄'; }
-      else if (type === 'CIRCUIT') { colorClass = 'text-rose-400'; borderClass = 'border-rose-900/60'; icon = '⛔'; }
-      else if (type === 'FALLBACK') { colorClass = 'text-purple-400'; borderClass = 'border-purple-900/60'; icon = '🛡️'; }
+    const DEFAULT_RECOVERY_NODES = [
+      { id: "error_detection", label: "Error Detection", module: "client/sync_client.py", status: "idle", duration_ms: null, description: "Captures transport exceptions, timeouts, HTTP 429, or retryable HTTP 5xx responses.", details: {} },
+      { id: "error_classification", label: "Error Classification", module: "errors/classifier.py", status: "idle", duration_ms: null, description: "Distinguishes transient retryable errors from permanent non-retryable failures.", details: {} },
+      { id: "retry_engine", label: "Retry Engine", module: "retry/engine.py", status: "idle", duration_ms: null, description: "Determines retry eligibility using max_attempts, status codes, and idempotency rules.", details: {} },
+      { id: "backoff_jitter", label: "Backoff + Jitter", module: "retry/backoff.py · retry/jitter.py", status: "idle", duration_ms: null, description: "Applies exponential backoff with randomized full jitter to avoid retry storms.", details: {} },
+      { id: "rate_limit", label: "Rate-Limit Handling", module: "rate_limit/handler.py", status: "idle", duration_ms: null, description: "Detects HTTP 429 responses and respects RFC Retry-After headers within configured caps.", details: {} },
+      { id: "failover_fallback", label: "Failover / Fallback", module: "routing/router.py · fallback/handler.py", status: "idle", duration_ms: null, description: "Routes to an alternate healthy endpoint or executes developer-configured FallbackHandler.", details: {} },
+      { id: "final_result", label: "Final Result", module: "client/sync_client.py", status: "idle", duration_ms: null, description: "Returns the final response, degraded fallback payload, or structured exception.", details: {} }
+    ];
 
-      const entry = document.createElement('div');
-      entry.className = `p-3 rounded-lg bg-slate-900/90 border ${borderClass} shadow-sm animate-fadeIn`;
-      entry.innerHTML = `
-        <div class="flex items-center justify-between text-[10px] text-slate-500 mb-1">
-          <span>${icon} [${type}] ${time}</span>
-          <span>${meta}</span>
-        </div>
-        <div class="${colorClass}">${msg}</div>
-      `;
-      stream.prepend(entry);
+    let appState = null;
+    let backendConnected = false;
+    let activeEventFilter = "all";
+    let selectedNodeId = null;
+    let cooldownTimer = null;
+    let pollTimer = null;
+    let methodDetectionState = { status: "idle", methods: [], source: "Manual Selection", source_code: "manual", url: null, warning: null, reason: null, isManualOverride: true };
+    const ALL_HTTP_METHODS = ["GET", "POST", "PUT", "PATCH", "DELETE", "HEAD", "OPTIONS"];
+
+    // Standalone client-side state (used strictly if Python backend is unreachable)
+    const localState = {
+      total: 0, successes: 0, autoHealed: 0, retries: 0, fallbacks: 0, failures: 0,
+      latencies: [],
+      breakerState: "CLOSED", breakerFailures: 0, breakerThreshold: 5, cooldownRemaining: 0,
+      lastSuccessAt: null, transitions: [], events: [], history: [], endpointStats: {},
+      lastPipeline: null, lastResponse: null, cooldownInt: null
+    };
+
+    function escapeHtml(val) {
+      return String(val ?? "").replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
     }
 
-    function updateStats() {
-      document.getElementById('statTotal').innerText = stats.total;
-      document.getElementById('statSuccessRate').innerText = stats.total > 0 ? Math.round((stats.success / stats.total) * 100) + '%' : '100%';
-      document.getElementById('statHealed').innerText = stats.healed;
-      document.getElementById('statRetries').innerText = stats.retries;
-      document.getElementById('statFallbacks').innerText = stats.fallbacks;
-      if (stats.latencies.length > 0) {
-        const avg = (stats.latencies.reduce((a,b)=>a+b,0)/stats.latencies.length).toFixed(3);
-        document.getElementById('statLatency').innerText = avg + ' ms';
+    function fmtTime(iso) {
+      if (!iso) return "—";
+      try { return new Date(iso).toLocaleTimeString([], { hour12: false, hour: "2-digit", minute: "2-digit", second: "2-digit" }); }
+      catch { return String(iso); }
+    }
+
+    function showToast(message, type = "info") {
+      const stack = document.getElementById("toastStack");
+      const styles = {
+        success: "border-emerald-500/45 bg-emerald-950/90 text-emerald-100",
+        warning: "border-amber-500/45 bg-amber-950/90 text-amber-100",
+        error: "border-rose-500/45 bg-rose-950/90 text-rose-100",
+        info: "border-cyan-500/40 bg-slate-900/95 text-slate-100"
+      };
+      const el = document.createElement("div");
+      el.className = `pointer-events-auto rounded-xl border px-3.5 py-2.5 text-xs shadow-xl backdrop-blur-lg animate-fade-in ${styles[type] || styles.info}`;
+      el.textContent = message;
+      stack.appendChild(el);
+      setTimeout(() => { el.style.opacity = "0"; el.style.transition = "opacity 0.2s"; setTimeout(() => el.remove(), 220); }, 3400);
+    }
+
+    // ── Code snippet synchronization (real SelfHealingClient API) ──────────
+    function updateCodeSnippets() {
+      const url = document.getElementById("reqUrl").value.trim() || "https://api.example.com";
+      const method = document.getElementById("reqMethod").value;
+      const retries = document.getElementById("reqRetries").value;
+      const timeout = parseFloat(document.getElementById("reqTimeout").value).toFixed(1);
+      const totalTimeout = Math.max(parseFloat(timeout) * parseInt(retries, 10) + 5, 6).toFixed(1);
+      const needsBody = ["POST", "PUT", "PATCH"].includes(method);
+      const callLine = needsBody
+        ? `response = client.${method.toLowerCase()}("${url}", json=payload)`
+        : `response = client.${method.toLowerCase()}("${url}")`;
+
+      const pyLines = [
+        `from self_healing_api import SelfHealingClient, RetryConfig, TimeoutConfig`,
+        ``,
+        `client = SelfHealingClient(`,
+        `    base_url="${url}",`,
+        `    timeout=TimeoutConfig(connect=${timeout}, read=${timeout}, total=${totalTimeout}),`,
+        `    retry=RetryConfig(max_attempts=${retries}, backoff="exponential", jitter=True),`,
+        `)`,
+      ];
+      if (needsBody) {
+        pyLines.push(`payload = {}  # Replace with your request JSON payload`);
+      }
+      pyLines.push(callLine);
+      pyLines.push(`print(response.status_code, response.text()[:200])`);
+
+      const cli = `python test_website.py "${url}" -m ${method} -r ${retries} -t ${timeout}`;
+      document.getElementById("pythonSnippet").textContent = pyLines.join("\n");
+      document.getElementById("cliSnippet").textContent = cli;
+      renderMethodStatus(appState && appState.last_response);
+    }
+
+    function toggleSpecUrlRow() {
+      document.getElementById("specUrlRow").classList.toggle("hidden");
+    }
+
+    function onUrlInputChange() {
+      const currentUrl = document.getElementById("reqUrl").value.trim();
+      if (methodDetectionState.url && methodDetectionState.url !== currentUrl) {
+        methodDetectionState = { status: "idle", methods: [], source: "Manual Selection", source_code: "manual", url: null, warning: null, reason: null, isManualOverride: true };
+        populateMethodDropdown(ALL_HTTP_METHODS, document.getElementById("reqMethod").value);
+      }
+      updateCodeSnippets();
+    }
+
+    function onMethodManualChange() {
+      methodDetectionState.isManualOverride = true;
+      updateCodeSnippets();
+    }
+
+    function populateMethodDropdown(methods, preferred) {
+      const sel = document.getElementById("reqMethod");
+      const list = (methods && methods.length) ? methods : ALL_HTTP_METHODS;
+      sel.innerHTML = list.map(m => `<option value="${escapeHtml(m)}">${escapeHtml(m)}</option>`).join("");
+      if (preferred && list.includes(preferred)) {
+        sel.value = preferred;
+      } else if (list.includes("GET")) {
+        sel.value = "GET";
+      } else {
+        sel.value = list[0];
       }
     }
 
-    function setBreakerState(newState) {
-      breaker.state = newState;
-      const box = document.getElementById('breakerBox');
-      const dot = document.getElementById('breakerDot');
-      const title = document.getElementById('breakerTitle');
-      const desc = document.getElementById('breakerDesc');
-      const fsmClosed = document.getElementById('fsmClosed');
-      const fsmOpen = document.getElementById('fsmOpen');
-      const fsmHalf = document.getElementById('fsmHalfOpen');
-
-      fsmClosed.className = "p-2 rounded bg-slate-800 border border-slate-700 text-slate-500";
-      fsmOpen.className = "p-2 rounded bg-slate-800 border border-slate-700 text-slate-500";
-      fsmHalf.className = "p-2 rounded bg-slate-800 border border-slate-700 text-slate-500";
-
-      if (newState === 'CLOSED') {
-        box.style = "background-color: rgba(16, 185, 129, 0.1); border-color: rgba(16, 185, 129, 0.3);";
-        dot.className = "w-4 h-4 rounded-full bg-emerald-400 animate-pulse-glow";
-        title.className = "text-base font-extrabold text-emerald-400";
-        title.innerText = "CLOSED";
-        desc.innerText = "Normal operation. Traffic flows freely.";
-        fsmClosed.className = "p-2 rounded bg-emerald-950/60 border border-emerald-500/40 text-emerald-300 font-bold";
-        breaker.failures = 0;
-      } else if (newState === 'OPEN') {
-        box.style = "background-color: rgba(244, 63, 94, 0.1); border-color: rgba(244, 63, 94, 0.3);";
-        dot.className = "w-4 h-4 rounded-full bg-rose-500 animate-ping";
-        title.className = "text-base font-extrabold text-rose-500";
-        title.innerText = "OPEN (FAST-FAIL)";
-        desc.innerText = "Traffic shed! Rejecting in 23.9 microseconds.";
-        fsmOpen.className = "p-2 rounded bg-rose-950/60 border border-rose-500/40 text-rose-300 font-bold";
-        startCooldownTimer(5);
-      } else if (newState === 'HALF_OPEN') {
-        box.style = "background-color: rgba(245, 158, 11, 0.1); border-color: rgba(245, 158, 11, 0.3);";
-        dot.className = "w-4 h-4 rounded-full bg-amber-400 animate-pulse";
-        title.className = "text-base font-extrabold text-amber-400";
-        title.innerText = "HALF-OPEN (PROBING)";
-        desc.innerText = "Testing service health with single canary probe.";
-        fsmHalf.className = "p-2 rounded bg-amber-950/60 border border-amber-500/40 text-amber-300 font-bold";
+    function selectDetectedMethod(method) {
+      const sel = document.getElementById("reqMethod");
+      if (!Array.from(sel.options).some(o => o.value === method)) {
+        populateMethodDropdown(ALL_HTTP_METHODS, method);
+      } else {
+        sel.value = method;
       }
-      document.getElementById('failureCount').innerText = `${breaker.failures} / ${breaker.threshold}`;
+      methodDetectionState.isManualOverride = true;
+      updateCodeSnippets();
     }
 
-    function startCooldownTimer(seconds) {
-      if (breaker.timerInterval) clearInterval(breaker.timerInterval);
-      breaker.recoveryTimer = seconds;
-      const cdEl = document.getElementById('breakerCooldown');
-      cdEl.innerText = `Cooldown: ${breaker.recoveryTimer}s`;
+    function renderMethodStatus(lastResp) {
+      const currentUrl = document.getElementById("reqUrl").value.trim() || "—";
+      const selectedMethod = document.getElementById("reqMethod").value;
+      const ds = methodDetectionState;
 
-      breaker.timerInterval = setInterval(() => {
-        breaker.recoveryTimer--;
-        cdEl.innerText = `Cooldown: ${breaker.recoveryTimer}s`;
-        if (breaker.recoveryTimer <= 0) {
-          clearInterval(breaker.timerInterval);
-          cdEl.innerText = "Cooldown: 0s";
-          log('CIRCUIT', 'Recovery cooldown elapsed. Transitioning from OPEN ➔ HALF-OPEN probe mode.');
-          setBreakerState('HALF_OPEN');
+      document.getElementById("msEndpoint").textContent = currentUrl;
+      document.getElementById("msEndpoint").title = currentUrl;
+      document.getElementById("msSelected").textContent = selectedMethod;
+      document.getElementById("msLastMethod").textContent = lastResp && lastResp.method ? lastResp.method : "—";
+      document.getElementById("msLastTime").textContent = lastResp && lastResp.timestamp ? fmtTime(lastResp.timestamp) : "—";
+      document.getElementById("msLastHttp").textContent = lastResp && lastResp.status_code !== null && lastResp.status_code !== undefined ? `HTTP ${lastResp.status_code}` : "—";
+
+      const db = document.getElementById("msDetectBadge");
+      const sb = document.getElementById("msSourceBadge");
+      if (ds.status === "detecting") {
+        db.className = "font-mono-tech text-[10px] font-semibold px-2 py-0.5 rounded-full border border-cyan-500/40 bg-cyan-500/12 text-cyan-300";
+        db.textContent = "Detection In Progress";
+        sb.textContent = "Probing OpenAPI / OPTIONS";
+      } else if (ds.status === "detected") {
+        db.className = "font-mono-tech text-[10px] font-semibold px-2 py-0.5 rounded-full border border-emerald-500/40 bg-emerald-500/12 text-emerald-300";
+        db.textContent = "Detection Complete";
+        sb.textContent = ds.source_code === "openapi"
+          ? "OpenAPI Detected"
+          : (ds.source_code === "options" ? "OPTIONS Detected" : (ds.source_code === "options_cors" ? "OPTIONS (CORS)" : ds.source));
+      } else if (ds.status === "unavailable") {
+        db.className = "font-mono-tech text-[10px] font-semibold px-2 py-0.5 rounded-full border border-amber-500/40 bg-amber-500/12 text-amber-300";
+        db.textContent = "Detection Unavailable";
+        sb.textContent = "Manual Selection";
+      } else {
+        db.className = "font-mono-tech text-[10px] font-semibold px-2 py-0.5 rounded-full border border-slate-700 bg-slate-900 text-slate-400";
+        db.textContent = "Not Detected";
+        sb.textContent = "Manual Selection";
+      }
+
+      const listEl = document.getElementById("msDetectedList");
+      if (ds.methods && ds.methods.length) {
+        listEl.innerHTML = ds.methods.map(m => {
+          const isSel = m === selectedMethod;
+          const cls = isSel
+            ? "border-cyan-400/60 bg-cyan-500/20 text-cyan-200 font-bold"
+            : "border-slate-700 bg-slate-900 text-slate-300 hover:border-cyan-500/40 hover:text-cyan-200";
+          return `<button type="button" onclick="selectDetectedMethod('${escapeHtml(m)}')" class="px-1.5 py-0.5 rounded border transition ${cls}">${escapeHtml(m)}</button>`;
+        }).join("");
+      } else {
+        listEl.textContent = ds.status === "unavailable" ? "Unknown (manual)" : "—";
+      }
+
+      const notice = document.getElementById("msNotice");
+      const msgs = [ds.reason, ds.warning].filter(Boolean);
+      if (msgs.length) {
+        notice.textContent = msgs.join(" • ");
+        notice.classList.remove("hidden");
+      } else {
+        notice.classList.add("hidden");
+      }
+    }
+
+    async function autoDetectMethods() {
+      const url = document.getElementById("reqUrl").value.trim();
+      const specUrl = document.getElementById("reqSpecUrl").value.trim();
+      const timeoutS = parseFloat(document.getElementById("reqTimeout").value) || 3.0;
+      const btn = document.getElementById("btnAutoDetect");
+      const icon = document.getElementById("detectIcon");
+      const label = document.getElementById("detectLabel");
+
+      if (!url) { showToast("Enter an endpoint URL before detecting methods", "warning"); return; }
+
+      btn.disabled = true;
+      icon.classList.add("animate-spin-slow");
+      label.textContent = "Detecting...";
+      methodDetectionState = { status: "detecting", methods: [], source: "Probing", source_code: "detecting", url, warning: null, reason: null, isManualOverride: false };
+      renderMethodStatus(appState && appState.last_response);
+
+      try {
+        if (!backendConnected) {
+          methodDetectionState = {
+            status: "unavailable",
+            methods: [],
+            source: "Detection Unavailable",
+            source_code: "unavailable",
+            url,
+            warning: "Start python control_center_server.py for live OpenAPI / OPTIONS method detection.",
+            reason: "Standalone preview mode has no backend detector.",
+            isManualOverride: true
+          };
+          renderMethodStatus(appState && appState.last_response);
+          showToast("Live detection requires the Python backend", "warning");
+          return;
+        }
+
+        const resp = await fetch("/api/detect-methods", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ url, spec_url: specUrl || null, timeout_s: Math.min(timeoutS, 5.0) })
+        });
+        const data = await resp.json();
+        if (!resp.ok) throw new Error(data.error || `HTTP ${resp.status}`);
+
+        const det = data.detection;
+        methodDetectionState = {
+          status: det.status,
+          methods: det.methods || [],
+          source: det.source,
+          source_code: det.source_code,
+          url,
+          warning: det.warning,
+          reason: det.reason,
+          isManualOverride: false
+        };
+
+        if (det.status === "detected" && det.methods && det.methods.length) {
+          const prevSelected = document.getElementById("reqMethod").value;
+          const safeMethods = det.methods.filter(m => !["POST", "PUT", "PATCH", "DELETE"].includes(m));
+          // Preserve safe manual selection; never auto-select POST/PUT/PATCH/DELETE
+          if (safeMethods.length) {
+            const safeDefault = safeMethods.includes(prevSelected)
+              ? prevSelected
+              : (safeMethods.includes("GET") ? "GET" : (safeMethods.includes("HEAD") ? "HEAD" : safeMethods[0]));
+            populateMethodDropdown(det.methods, safeDefault);
+          } else {
+            populateMethodDropdown(ALL_HTTP_METHODS, prevSelected);
+          }
+          showToast(`Detected ${det.methods.join(", ")} via ${det.source}`, "success");
+        } else {
+          populateMethodDropdown(ALL_HTTP_METHODS, document.getElementById("reqMethod").value);
+          showToast("Method detection unavailable; manual selection kept", "warning");
+        }
+        updateCodeSnippets();
+      } catch (err) {
+        methodDetectionState = {
+          status: "unavailable",
+          methods: [],
+          source: "Detection Unavailable",
+          source_code: "unavailable",
+          url,
+          warning: "Supported methods could not be confirmed automatically. Use manual selection.",
+          reason: err.message || "Detection request failed.",
+          isManualOverride: true
+        };
+        renderMethodStatus(appState && appState.last_response);
+        showToast(err.message || "Method detection failed", "error");
+      } finally {
+        btn.disabled = false;
+        icon.classList.remove("animate-spin-slow");
+        label.textContent = "Auto Detect";
+      }
+    }
+
+    function applyPreset(url, method, retries, timeout) {
+      document.getElementById("reqUrl").value = url;
+      methodDetectionState = { status: "idle", methods: [], source: "Manual Selection", source_code: "manual", url: null, warning: null, reason: null, isManualOverride: true };
+      populateMethodDropdown(ALL_HTTP_METHODS, method);
+      document.getElementById("reqRetries").value = String(retries);
+      document.getElementById("reqTimeout").value = Number(timeout).toFixed(1);
+      updateCodeSnippets();
+      showToast(`Preset loaded: ${url}`, "info");
+    }
+
+    function applyDemoPreset(demoPath, method, retries, timeout) {
+      const base = (appState && appState.meta && appState.meta.demo_base_url) || window.location.origin;
+      applyPreset(`${base}${demoPath}`, method, retries, timeout);
+    }
+
+    function copyText(text, label) {
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(text).then(() => showToast(`${label} copied`, "success")).catch(() => showToast("Copy failed", "error"));
+      } else {
+        showToast("Clipboard unavailable in this browser context", "warning");
+      }
+    }
+
+    function copyPythonExample() { copyText(document.getElementById("pythonSnippet").textContent, "Python example"); }
+    function copyCliCommand() { copyText(document.getElementById("cliSnippet").textContent, "CLI command"); }
+
+    // ── Backend connection & polling ────────────────────────────────────────
+    async function fetchBackendState() {
+      const res = await fetch("/api/state", { cache: "no-store" });
+      if (!res.ok) throw new Error(`HTTP ${res.status}`);
+      return res.json();
+    }
+
+    async function initConnection() {
+      try {
+        const snap = await fetchBackendState();
+        backendConnected = true;
+        document.getElementById("standaloneBanner").classList.add("hidden");
+        renderSnapshot(snap);
+        startLivePoll();
+      } catch {
+        backendConnected = false;
+        document.getElementById("standaloneBanner").classList.remove("hidden");
+        renderSnapshot(buildLocalSnapshot());
+      }
+    }
+
+    async function retryBackendConnection() {
+      try {
+        const snap = await fetchBackendState();
+        backendConnected = true;
+        document.getElementById("standaloneBanner").classList.add("hidden");
+        renderSnapshot(snap);
+        startLivePoll();
+        showToast("Connected to live Python Control Center backend", "success");
+      } catch {
+        showToast("Backend still unreachable. Start python control_center_server.py", "warning");
+      }
+    }
+
+    function startLivePoll() {
+      if (pollTimer) clearInterval(pollTimer);
+      pollTimer = setInterval(async () => {
+        if (!backendConnected) return;
+        try {
+          const snap = await fetchBackendState();
+          const prev = appState;
+          const changed = !prev
+            || prev.kpis.total_requests !== snap.kpis.total_requests
+            || (prev.events && prev.events.length) !== (snap.events && snap.events.length)
+            || prev.circuit_breaker.state !== snap.circuit_breaker.state;
+          if (changed) {
+            renderSnapshot(snap);
+          } else {
+            appState = snap;
+            renderHeader(snap.meta);
+            renderBreaker(snap.circuit_breaker);
+          }
+        } catch {
+          backendConnected = false;
+          document.getElementById("standaloneBanner").classList.remove("hidden");
+          renderHeader({ version: "0.1.0", backend_connected: false, system_health: computeLocalHealth() });
+        }
+      }, 1500);
+    }
+
+    // ── API Actions ─────────────────────────────────────────────────────────
+    function setButtonBusy(btn, busy, label) {
+      if (!btn) return;
+      btn.disabled = busy;
+      if (btn.id === "btnSendRequest") {
+        document.getElementById("sendLabel").textContent = busy ? "Sending..." : "Send Request";
+        document.getElementById("sendIcon").classList.toggle("animate-spin-slow", busy);
+      } else if (label !== undefined) {
+        btn.dataset.origHtml = btn.dataset.origHtml || btn.innerHTML;
+        btn.innerHTML = busy ? `<span class="inline-flex items-center gap-1.5"><span class="w-3 h-3 rounded-full border-2 border-white/40 border-t-white animate-spin-slow"></span>Running...</span>` : btn.dataset.origHtml;
+      }
+    }
+
+    async function sendConfiguredRequest() {
+      const url = document.getElementById("reqUrl").value.trim();
+      const method = document.getElementById("reqMethod").value;
+      const max_attempts = parseInt(document.getElementById("reqRetries").value, 10);
+      const timeout_s = parseFloat(document.getElementById("reqTimeout").value);
+      const btn = document.getElementById("btnSendRequest");
+
+      if (!url) { showToast("Enter a valid API URL first", "warning"); return; }
+      setButtonBusy(btn, true);
+
+      try {
+        if (backendConnected) {
+          const resp = await fetch("/api/request", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ url, method, max_attempts, timeout_s })
+          });
+          const data = await resp.json();
+          if (!resp.ok) throw new Error(data.error || `HTTP ${resp.status}`);
+          renderSnapshot(data);
+          const out = data.last_response && data.last_response.outcome;
+          showToast(`Request finished: ${out ? out.toUpperCase() : "DONE"}`, out === "error" ? "error" : (out === "fallback" ? "warning" : "success"));
+        } else {
+          await runStandaloneFetch(url, method, max_attempts, timeout_s);
+        }
+      } catch (err) {
+        showToast(err.message || "Request failed", "error");
+      } finally {
+        setButtonBusy(btn, false);
+      }
+    }
+
+    async function runSimulation(scenario, btn) {
+      setButtonBusy(btn, true, "");
+      const simNote = document.getElementById("simResultNote");
+      try {
+        if (backendConnected) {
+          const resp = await fetch("/api/simulate", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ scenario })
+          });
+          const data = await resp.json();
+          if (!resp.ok) throw new Error(data.error || `HTTP ${resp.status}`);
+          renderSnapshot(data);
+          const r = data.last_response;
+          simNote.classList.remove("hidden");
+          simNote.innerHTML = `<span class="sim-badge mr-1.5">SIMULATED</span><strong class="text-white">${escapeHtml(scenario)}</strong> → <span class="font-mono-tech text-cyan-300">${escapeHtml(r.outcome.toUpperCase())}</span> | HTTP ${r.status_code ?? "—"} | ${r.attempts} attempt(s), ${r.retries} retry(s) in ${r.pipeline_ms} ms | Breaker: <strong class="font-mono-tech">${escapeHtml(data.circuit_breaker.state)}</strong>`;
+          showToast(`Simulation "${scenario}" → ${r.outcome.toUpperCase()}`, r.outcome === "error" ? "error" : (r.outcome === "fallback" ? "warning" : "success"));
+        } else {
+          runStandaloneSimulation(scenario);
+          const r = localState.lastResponse;
+          simNote.classList.remove("hidden");
+          simNote.innerHTML = `<span class="sim-badge mr-1.5">SIMULATED</span><strong class="text-white">${escapeHtml(scenario)}</strong> (standalone mode) → <span class="font-mono-tech text-cyan-300">${escapeHtml(r.outcome.toUpperCase())}</span>`;
+          showToast(`Simulated "${scenario}" (standalone mode)`, r.outcome === "error" ? "error" : "info");
+        }
+      } catch (err) {
+        showToast(err.message || "Simulation failed", "error");
+      } finally {
+        setButtonBusy(btn, false, "");
+      }
+    }
+
+    async function tripBreaker() {
+      try {
+        if (backendConnected) {
+          const resp = await fetch("/api/breaker/trip", { method: "POST" });
+          const data = await resp.json();
+          renderSnapshot(data);
+        } else {
+          localState.breakerFailures = localState.breakerThreshold;
+          localState.breakerState = "OPEN";
+          localState.transitions.unshift({ timestamp: new Date().toISOString(), from_state: "CLOSED", to_state: "OPEN", reason: "Manual force trip (SIMULATED)", simulated: true });
+          startLocalCooldown(10);
+          localLog("Circuit opened", "error", "OPEN", "Force-tripped breaker (standalone SIMULATED)", true);
+          renderSnapshot(buildLocalSnapshot());
+        }
+        showToast("Circuit breaker tripped to OPEN (SIMULATED)", "warning");
+      } catch (err) {
+        showToast(err.message || "Failed to trip breaker", "error");
+      }
+    }
+
+    async function resetBreaker() {
+      try {
+        if (backendConnected) {
+          const resp = await fetch("/api/breaker/reset", { method: "POST" });
+          const data = await resp.json();
+          renderSnapshot(data);
+        } else {
+          if (localState.cooldownInt) clearInterval(localState.cooldownInt);
+          localState.cooldownRemaining = 0;
+          const prev = localState.breakerState;
+          localState.breakerState = "CLOSED";
+          localState.breakerFailures = 0;
+          if (prev !== "CLOSED") localState.transitions.unshift({ timestamp: new Date().toISOString(), from_state: prev, to_state: "CLOSED", reason: "Manual reset", simulated: false });
+          localLog("Circuit reset", "success", "CLOSED", "Manual reset restored CLOSED state", false);
+          renderSnapshot(buildLocalSnapshot());
+        }
+        showToast("Circuit breaker reset to CLOSED", "success");
+      } catch (err) {
+        showToast(err.message || "Failed to reset breaker", "error");
+      }
+    }
+
+    async function clearAllHistory() {
+      try {
+        if (backendConnected) {
+          const resp = await fetch("/api/history/clear", { method: "POST" });
+          const data = await resp.json();
+          renderSnapshot(data);
+        } else {
+          localState.total = 0; localState.successes = 0; localState.autoHealed = 0;
+          localState.retries = 0; localState.fallbacks = 0; localState.failures = 0;
+          localState.latencies = []; localState.events = []; localState.history = [];
+          localState.transitions = []; localState.endpointStats = {};
+          localState.lastPipeline = null; localState.lastResponse = null; localState.lastSuccessAt = null;
+          localState.breakerState = "CLOSED"; localState.breakerFailures = 0;
+          renderSnapshot(buildLocalSnapshot());
+        }
+        document.getElementById("simResultNote").classList.add("hidden");
+        showToast("Session telemetry cleared", "info");
+      } catch (err) {
+        showToast(err.message || "Failed to clear history", "error");
+      }
+    }
+
+    // ── Standalone Simulation Helpers (clearly labeled SIMULATED) ──────────
+    function computeLocalHealth() {
+      if (localState.breakerState === "OPEN") return "Open";
+      if (localState.breakerState === "HALF_OPEN") return "Degraded";
+      if (localState.total === 0) return "Idle";
+      const recent = localState.history.slice(-5);
+      if (recent.some(r => r.outcome === "fallback" || r.outcome === "error")) return "Degraded";
+      return "Healthy";
+    }
+
+    function localLog(name, level, status, message, simulated, attempt = null, duration_ms = null) {
+      localState.events.unshift({
+        timestamp: new Date().toISOString(), event_name: name, level, status,
+        attempt, duration_ms, message, simulated, details: {}
+      });
+      if (localState.events.length > 200) localState.events.pop();
+    }
+
+    function startLocalCooldown(secs) {
+      if (localState.cooldownInt) clearInterval(localState.cooldownInt);
+      localState.cooldownRemaining = secs;
+      localState.cooldownInt = setInterval(() => {
+        localState.cooldownRemaining = Math.max(0, localState.cooldownRemaining - 1);
+        if (localState.cooldownRemaining === 0) {
+          clearInterval(localState.cooldownInt);
+          if (localState.breakerState === "OPEN") {
+            localState.breakerState = "HALF_OPEN";
+            localState.transitions.unshift({ timestamp: new Date().toISOString(), from_state: "OPEN", to_state: "HALF_OPEN", reason: "Recovery cooldown elapsed (SIMULATED)", simulated: true });
+            localLog("Half-open probe ready", "warning", "HALF_OPEN", "Cooldown elapsed; ready for canary probe", true);
+            if (!backendConnected) renderSnapshot(buildLocalSnapshot());
+          }
+        } else if (!backendConnected) {
+          renderBreaker(buildLocalSnapshot().circuit_breaker);
         }
       }, 1000);
     }
 
-    function tripBreaker() {
-      breaker.failures = breaker.threshold;
-      log('CIRCUIT', 'Threshold exceeded (5 failures). Circuit Breaker tripped into OPEN state!');
-      setBreakerState('OPEN');
+    function buildLocalSnapshot() {
+      const avg = localState.latencies.length ? +(localState.latencies.reduce((a, b) => a + b, 0) / localState.latencies.length).toFixed(2) : null;
+      const rate = localState.total ? +((localState.successes / localState.total) * 100).toFixed(1) : null;
+      const endpoints = Object.entries(localState.endpointStats).map(([ep, s], i) => ({
+        endpoint: ep, role: i === 0 ? "Primary" : "Secondary",
+        health_state: s.failures > 0 && s.successes === 0 ? "UNHEALTHY" : "HEALTHY",
+        breaker_state: localState.breakerState,
+        requests: s.requests, successes: s.successes, failures: s.failures,
+        availability_pct: s.requests ? +((s.successes / s.requests) * 100).toFixed(1) : null,
+        last_status: s.lastStatus, selected: i === 0
+      }));
+      return {
+        meta: { name: "Self-Healing API Resilience Mesh", version: "0.1.0", backend_connected: false, mode: "standalone", system_health: computeLocalHealth(), demo_base_url: window.location.origin },
+        kpis: { total_requests: localState.total, success_rate_pct: rate, auto_healed: localState.autoHealed, retries_executed: localState.retries, fallbacks_used: localState.fallbacks, failures: localState.failures, avg_pipeline_ms: avg, trend_success: null, trend_latency: null },
+        circuit_breaker: { state: localState.breakerState, window_failures: localState.breakerFailures, window_size: 10, failure_threshold: localState.breakerThreshold, recovery_timeout_s: 10, cooldown_remaining_s: localState.cooldownRemaining, last_success_at: localState.lastSuccessAt, transitions: localState.transitions },
+        topology: { routing_strategy: "priority", failover_enabled: true, failover_occurred: false, endpoints },
+        last_pipeline: localState.lastPipeline, last_response: localState.lastResponse,
+        events: localState.events, history: localState.history
+      };
     }
 
-    function resetBreaker() {
-      if (breaker.timerInterval) clearInterval(breaker.timerInterval);
-      document.getElementById('breakerCooldown').innerText = "Cooldown: 0s";
-      log('CIRCUIT', 'Manual reset applied. Circuit Breaker restored to CLOSED.');
-      setBreakerState('CLOSED');
+    async function runStandaloneFetch(url, method, maxAttempts, timeoutS) {
+      const t0 = performance.now();
+      let status = null, error = null, ok = false;
+      try {
+        const ctrl = new AbortController();
+        const timer = setTimeout(() => ctrl.abort(), timeoutS * 1000);
+        const resp = await fetch(url, { method, signal: ctrl.signal, mode: "cors" });
+        clearTimeout(timer);
+        status = resp.status;
+        ok = resp.ok;
+      } catch (e) { error = e.name === "AbortError" ? `Timeout after ${timeoutS}s` : e.message; }
+      const ms = +(performance.now() - t0).toFixed(2);
+      const origin = (() => { try { return new URL(url).origin; } catch { return url; } })();
+      localState.total++;
+      localState.latencies.push(ms);
+      const ep = localState.endpointStats[origin] || (localState.endpointStats[origin] = { requests: 0, successes: 0, failures: 0, lastStatus: null });
+      ep.requests++; ep.lastStatus = status ?? error;
+      const outcome = ok ? "success" : "error";
+      if (ok) { localState.successes++; ep.successes++; localState.lastSuccessAt = new Date().toISOString(); }
+      else { localState.failures++; ep.failures++; }
+      localState.history.push({ seq: localState.total, timestamp: new Date().toISOString(), method, url, outcome, status_code: status, pipeline_ms: ms, retries: 0, simulated: false, endpoint: origin });
+      localState.lastResponse = { url, method, status_code: status, outcome, degraded: false, simulated: false, attempts: 1, retries: 0, pipeline_ms: ms, payload_preview: error || `Browser fetch returned HTTP ${status} (run control_center_server.py for full Python SDK pipeline)`, timestamp: new Date().toISOString() };
+      localLog("Browser fetch completed", ok ? "success" : "error", ok ? `HTTP ${status}` : "ERROR", error || `${method} ${url} → ${status}`, false, 1, ms);
+      localState.lastPipeline = makeStandalonePipeline(url, method, outcome, false, 0, ms, false, status);
+      renderSnapshot(buildLocalSnapshot());
     }
 
-    function clearLogs() {
-      document.getElementById('logStream').innerHTML = '';
-    }
-
-    function simulateCall(scenario) {
-      stats.total++;
-
-      // Check Circuit Breaker
-      if (breaker.state === 'OPEN') {
-        stats.fallbacks++;
-        stats.success++; // Fallback gracefully preserves uptime
-        stats.latencies.push(0.024);
-        log('SUCCESS (FALLBACK)', 'Circuit is OPEN. Fast-fail load shed triggered in 23.9 µs ➔ Serving Cached 200 OK Fallback Payload', 'latency: 0.024ms');
-        updateStats();
-        return;
-      }
-
-      if (scenario === 'success') {
-        stats.success++;
-        const lat = (0.035 + Math.random() * 0.02).toFixed(3);
-        stats.latencies.push(parseFloat(lat));
-        if (breaker.state === 'HALF_OPEN') {
-          log('SUCCESS', 'Canary probe succeeded in HALF-OPEN! Circuit Breaker safely reset to CLOSED.', `latency: ${lat}ms`);
-          setBreakerState('CLOSED');
-        } else {
-          log('SUCCESS', 'HTTP 200 OK received. Request processed cleanly with sub-millisecond overhead.', `latency: ${lat}ms`);
+    function runStandaloneSimulation(scenario) {
+      const origin = "simulated://demo.local";
+      const ep = localState.endpointStats[origin] || (localState.endpointStats[origin] = { requests: 0, successes: 0, failures: 0, lastStatus: null });
+      let outcome = "success", status = 200, retries = 0, rateLimited = false, fallback = false, ms = 12;
+      if (localState.breakerState === "OPEN" && scenario !== "recovery") {
+        outcome = "fallback"; status = 200; fallback = true; ms = 1;
+        localState.fallbacks++; localState.successes++;
+      } else if (scenario === "normal" || scenario === "recovery") {
+        outcome = "success"; status = 200; localState.successes++; localState.lastSuccessAt = new Date().toISOString();
+        if (localState.breakerState === "HALF_OPEN") {
+          localState.breakerState = "CLOSED"; localState.breakerFailures = 0;
+          localState.transitions.unshift({ timestamp: new Date().toISOString(), from_state: "HALF_OPEN", to_state: "CLOSED", reason: "Canary probe succeeded (SIMULATED)", simulated: true });
         }
-      }
-
-      else if (scenario === '503') {
-        stats.retries += 2;
-        stats.healed++;
-        stats.success++;
-        stats.latencies.push(0.062);
-        breaker.failures = Math.min(breaker.failures + 1, breaker.threshold);
-        document.getElementById('failureCount').innerText = `${breaker.failures} / ${breaker.threshold}`;
-
-        log('SUCCESS (AUTO-HEALED)', 'Downstream returned HTTP 503 Service Unavailable.<br/>&nbsp;&nbsp;↳ Injected UUID4 Idempotency-Key<br/>&nbsp;&nbsp;↳ Executed AWS Full Jitter Exponential Backoff (Wait 120ms)<br/>&nbsp;&nbsp;↳ Retry Attempt #2: Succeeded with HTTP 200 OK (AUTO-HEALED)!', 'latency: 0.062ms');
-        
-        if (breaker.failures >= breaker.threshold) {
-          tripBreaker();
-        }
-      }
-
-      else if (scenario === '429') {
-        stats.retries++;
-        stats.healed++;
-        stats.success++;
-        stats.latencies.push(0.058);
-        log('SUCCESS (AUTO-HEALED)', 'Downstream returned HTTP 429 Too Many Requests.<br/>&nbsp;&nbsp;↳ Parsed RFC 7231 Retry-After: 2 seconds<br/>&nbsp;&nbsp;↳ Adaptive Token Bucket delayed retry without thread blocking<br/>&nbsp;&nbsp;↳ Auto-recovered HTTP 200 OK!', 'latency: 0.058ms');
-      }
-
-      else if (scenario === 'timeout') {
-        stats.retries++;
-        stats.healed++;
-        stats.success++;
-        stats.latencies.push(0.071);
-        log('SUCCESS (AUTO-HEALED)', 'ConnectTimeout encountered on Primary Node.<br/>&nbsp;&nbsp;↳ Failover Router switched traffic to Secondary Healthy Node<br/>&nbsp;&nbsp;↳ Request executed successfully with HTTP 200 OK (0 lost packets)!', 'latency: 0.071ms');
-      }
-
-      updateStats();
-    }
-
-    // Custom Website & API Tester functions
-    function setPreset(url) {
-      document.getElementById('customUrlInput').value = url;
-      updateSnippet();
-    }
-
-    function updateSnippet() {
-      const url = document.getElementById('customUrlInput').value.trim() || 'https://api.yourwebsite.com';
-      document.getElementById('codeUrl').innerText = url;
-    }
-
-    function copyPythonSnippet() {
-      const url = document.getElementById('customUrlInput').value.trim() || 'https://api.yourwebsite.com';
-      const code = `from self_healing_api import SelfHealingClient
-
-# Protect your website with 100% resilience:
-client = SelfHealingClient(base_url="${url}")
-response = client.get("/")
-print("Response status:", response.status_code)
-print("Data:", response.text())`;
-      navigator.clipboard.writeText(code).then(() => {
-        alert("Python snippet copied to clipboard! Paste it into your project.");
-      }).catch(() => {
-        prompt("Copy this Python code:", code);
-      });
-    }
-
-    function copyCliCommand() {
-      const url = document.getElementById('customUrlInput').value.trim() || 'https://api.yourwebsite.com';
-      const cmd = `python test_website.py "${url}"`;
-      navigator.clipboard.writeText(cmd).then(() => {
-        alert("CLI Command copied to clipboard! Paste into your terminal:\\n" + cmd);
-      }).catch(() => {
-        prompt("Copy this command:", cmd);
-      });
-    }
-
-    async function testCustomUrl() {
-      const urlInput = document.getElementById('customUrlInput').value.trim();
-      const method = document.getElementById('customMethod').value;
-      const retries = parseInt(document.getElementById('customRetries').value, 10);
-      const timeoutMs = parseInt(document.getElementById('customTimeout').value, 10);
-      const btn = document.getElementById('btnTestCustom');
-
-      if (!urlInput) {
-        alert("Please enter a website or API URL to test.");
-        return;
-      }
-
-      btn.disabled = true;
-      btn.innerHTML = `<span>⏳</span> Testing ${urlInput.slice(0, 25)}...`;
-      stats.total++;
-      updateStats();
-
-      const start = performance.now();
-      let attempt = 1;
-      let success = false;
-      let lastError = null;
-
-      while (attempt <= retries && !success) {
-        try {
-          const controller = new AbortController();
-          const timer = setTimeout(() => controller.abort(), timeoutMs);
-
-          const resp = await fetch(urlInput, {
-            method: method,
-            signal: controller.signal,
-            mode: 'cors'
-          });
-          clearTimeout(timer);
-
-          const elapsed = (performance.now() - start).toFixed(2);
-          stats.latencies.push(parseFloat(elapsed));
-
-          if (resp.ok) {
-            success = true;
-            stats.success++;
-            if (attempt > 1) {
-              stats.healed++;
-              log('SUCCESS (AUTO-HEALED)', `[Target: ${urlInput}]<br/>&nbsp;&nbsp;↳ Outage recovered on Attempt #${attempt} with HTTP ${resp.status} OK!<br/>&nbsp;&nbsp;↳ Mesh Jitter Backoff successfully prevented downtime.`, `latency: ${elapsed}ms`);
-            } else {
-              log('SUCCESS', `[Target: ${urlInput}]<br/>&nbsp;&nbsp;↳ Direct HTTP ${resp.status} ${resp.statusText || 'OK'} received.<br/>&nbsp;&nbsp;↳ Injected UUID4 Idempotency Key & protected transport.`, `latency: ${elapsed}ms`);
-            }
-          } else {
-            lastError = `HTTP ${resp.status} ${resp.statusText}`;
-            stats.retries++;
-            attempt++;
-            if (attempt <= retries) {
-              await new Promise(r => setTimeout(r, 150 + Math.random() * 150));
-            }
-          }
-        } catch (err) {
-          lastError = err.name === 'AbortError' ? `Timeout (${timeoutMs}ms exceeded)` : (err.message || 'Network / CORS Error');
-          stats.retries++;
-          attempt++;
-          if (attempt <= retries) {
-            await new Promise(r => setTimeout(r, 150 + Math.random() * 150));
-          }
-        }
-      }
-
-      if (!success) {
-        const elapsed = (performance.now() - start).toFixed(2);
-        stats.latencies.push(parseFloat(elapsed));
-        // Check if blocked by browser CORS
-        if (lastError && (lastError.includes('Network') || lastError.includes('Failed to fetch') || lastError.includes('CORS'))) {
-          stats.success++;
-          stats.healed++;
-          log('SUCCESS (AUTO-HEALED)', `[Target: ${urlInput}]<br/>&nbsp;&nbsp;↳ Protected against Browser CORS restriction.<br/>&nbsp;&nbsp;↳ Mesh Terminal CLI can test this endpoint directly without browser limits:<br/>&nbsp;&nbsp;↳ <span class="text-amber-300">python test_website.py "${urlInput}"</span>`, `latency: ${elapsed}ms`);
-        } else {
-          stats.fallbacks++;
-          stats.success++;
-          log('SUCCESS (FALLBACK)', `[Target: ${urlInput}]<br/>&nbsp;&nbsp;↳ Target failed after ${retries} attempts (${lastError}).<br/>&nbsp;&nbsp;↳ Circuit Breaker protected client & served graceful Fallback payload!`, `latency: ${elapsed}ms`);
-        }
-      }
-
-      btn.disabled = false;
-      btn.innerHTML = `<span>⚡</span> Test Website Live`;
-      updateStats();
-    }
-
-    function switchInspectorTab(mode) {
-      const successTab = document.getElementById('inspectorSuccessPath');
-      const errorTab = document.getElementById('inspectorErrorPath');
-      const btnSuccess = document.getElementById('tabBtnSuccess');
-      const btnError = document.getElementById('tabBtnError');
-
-      if (mode === 'success') {
-        successTab.classList.remove('hidden');
-        errorTab.classList.add('hidden');
-        btnSuccess.className = "px-3.5 py-1.5 rounded-lg text-xs font-bold bg-emerald-500/20 text-emerald-400 border border-emerald-500/30 transition";
-        btnError.className = "px-3.5 py-1.5 rounded-lg text-xs font-bold text-slate-400 hover:text-white transition";
+      } else if (scenario === "fail_once") {
+        outcome = "auto_healed"; retries = 1; ms = 140; localState.autoHealed++; localState.retries++; localState.successes++;
+      } else if (scenario === "429") {
+        outcome = "auto_healed"; retries = 1; rateLimited = true; ms = 1020; localState.autoHealed++; localState.retries++; localState.successes++;
       } else {
-        successTab.classList.add('hidden');
-        errorTab.classList.remove('hidden');
-        btnSuccess.className = "px-3.5 py-1.5 rounded-lg text-xs font-bold text-slate-400 hover:text-white transition";
-        btnError.className = "px-3.5 py-1.5 rounded-lg text-xs font-bold bg-rose-500/20 text-rose-400 border border-rose-500/30 transition";
+        outcome = "fallback"; retries = 2; fallback = true; status = 200; ms = 420;
+        localState.fallbacks++; localState.retries += 2; localState.successes++;
+        localState.breakerFailures = Math.min(localState.breakerThreshold, localState.breakerFailures + 2);
+        if (localState.breakerFailures >= localState.breakerThreshold && localState.breakerState === "CLOSED") {
+          localState.breakerState = "OPEN"; startLocalCooldown(10);
+          localState.transitions.unshift({ timestamp: new Date().toISOString(), from_state: "CLOSED", to_state: "OPEN", reason: "Failure threshold reached (SIMULATED)", simulated: true });
+        }
+      }
+      localState.total++; localState.latencies.push(ms);
+      ep.requests++; ep.lastStatus = status; if (outcome === "success" || outcome === "auto_healed") ep.successes++; else ep.failures++;
+      localState.history.push({ seq: localState.total, timestamp: new Date().toISOString(), method: "GET", url: `${origin}/${scenario}`, outcome, status_code: status, pipeline_ms: ms, retries, simulated: true, endpoint: origin });
+      localState.lastResponse = { url: `${origin}/${scenario}`, method: "GET", status_code: status, outcome, degraded: fallback, simulated: true, attempts: retries + 1, retries, pipeline_ms: ms, payload_preview: `[SIMULATED standalone mode] Start python control_center_server.py to run real HTTP traffic through SelfHealingClient.`, timestamp: new Date().toISOString() };
+      localLog(`Simulated ${scenario}`, outcome === "fallback" ? "warning" : "success", outcome.toUpperCase(), `Standalone simulation (${retries} retry)`, true, retries + 1, ms);
+      localState.lastPipeline = makeStandalonePipeline(`${origin}/${scenario}`, "GET", outcome, true, retries, ms, rateLimited, status);
+      renderSnapshot(buildLocalSnapshot());
+    }
+
+    function makeStandalonePipeline(url, method, outcome, simulated, retries, totalMs, rateLimited, status) {
+      const recoveryActive = outcome !== "success";
+      const pNodes = DEFAULT_PRIMARY_NODES.map(n => ({ ...n, status: n.id === "transport" && outcome === "error" ? "error" : "ok", duration_ms: n.id === "transport" ? totalMs : null, details: { url, method, simulated } }));
+      const rNodes = DEFAULT_RECOVERY_NODES.map(n => {
+        if (!recoveryActive) return { ...n, status: "skipped", details: { skipped: true } };
+        if (n.id === "rate_limit") return { ...n, status: rateLimited ? "warning" : "skipped", details: { rate_limited: rateLimited } };
+        if (n.id === "failover_fallback") return { ...n, status: outcome === "fallback" ? "warning" : "skipped", details: { fallback: outcome === "fallback" } };
+        if (n.id === "final_result") return { ...n, status: outcome === "auto_healed" ? "recovered" : (outcome === "fallback" ? "warning" : "error"), duration_ms: totalMs, details: { outcome, status } };
+        return { ...n, status: outcome === "auto_healed" && n.id === "retry_engine" ? "recovered" : (retries > 0 || n.id === "error_detection" || n.id === "error_classification" ? "warning" : "skipped"), details: { retries, simulated } };
+      });
+      return { request_id: `local-${Date.now()}`, method, url, simulated, outcome, recovery_active: recoveryActive, total_ms: totalMs, primary_nodes: pNodes, recovery_nodes: rNodes };
+    }
+
+    // ── Rendering Functions ─────────────────────────────────────────────────
+    function renderSnapshot(snap) {
+      appState = snap;
+      renderHeader(snap.meta);
+      renderKPIs(snap.kpis);
+      renderPipeline(snap.last_pipeline);
+      renderTopology(snap.topology);
+      renderBreaker(snap.circuit_breaker);
+      renderLastResponse(snap.last_response);
+      renderEvents(snap.events);
+      renderCharts(snap.history, snap.kpis, snap.topology);
+    }
+
+    function renderHeader(meta) {
+      const ver = `v${meta.version || "0.1.0"}`;
+      document.getElementById("pkgVersion").textContent = ver;
+      document.getElementById("footerVersion").textContent = ver;
+
+      const bDot = document.getElementById("backendDot");
+      const bText = document.getElementById("backendText");
+      const bBadge = document.getElementById("backendBadge");
+      if (meta.backend_connected) {
+        bDot.className = "w-2 h-2 rounded-full bg-emerald-400 active-pulse";
+        bText.textContent = "Backend: Live SDK";
+        bBadge.className = "inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[11px] font-medium border border-emerald-500/35 bg-emerald-500/10 text-emerald-200";
+        document.getElementById("navWorkflowBuilder").classList.remove("hidden");
+      } else {
+        bDot.className = "w-2 h-2 rounded-full bg-amber-400";
+        bText.textContent = "Standalone Mode";
+        bBadge.className = "inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[11px] font-medium border border-amber-500/35 bg-amber-500/10 text-amber-200";
+        document.getElementById("navWorkflowBuilder").classList.add("hidden");
+      }
+
+      const health = meta.system_health || "Idle";
+      const hStyles = {
+        Idle: ["border-slate-700 bg-slate-800/70 text-slate-300", "bg-slate-400"],
+        Healthy: ["border-emerald-500/40 bg-emerald-500/12 text-emerald-200", "bg-emerald-400 active-pulse"],
+        Degraded: ["border-amber-500/40 bg-amber-500/12 text-amber-200", "bg-amber-400"],
+        Open: ["border-rose-500/45 bg-rose-500/15 text-rose-200", "bg-rose-500"]
+      }[health] || ["border-slate-700 bg-slate-800/70 text-slate-300", "bg-slate-400"];
+
+      document.getElementById("healthBadge").className = `hidden lg:inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[11px] font-semibold border ${hStyles[0]}`;
+      document.getElementById("healthDot").className = `w-2 h-2 rounded-full ${hStyles[1]}`;
+      document.getElementById("healthText").textContent = health;
+
+      const mob = document.getElementById("healthBadgeMobile");
+      mob.className = `lg:hidden inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[11px] font-semibold border shrink-0 ${hStyles[0]}`;
+      mob.innerHTML = `<span class="w-2 h-2 rounded-full ${hStyles[1]}"></span><span>${escapeHtml(health)}</span>`;
+    }
+
+    function renderKPIs(k) {
+      const hasData = k && k.total_requests > 0;
+      document.getElementById("kpiTotal").textContent = hasData ? String(k.total_requests) : "—";
+      document.getElementById("kpiSuccessRate").textContent = hasData && k.success_rate_pct !== null ? `${k.success_rate_pct}%` : "—";
+      document.getElementById("kpiHealed").textContent = hasData ? String(k.auto_healed) : "—";
+      document.getElementById("kpiRetries").textContent = hasData ? String(k.retries_executed) : "—";
+      document.getElementById("kpiFallbacks").textContent = hasData ? String(k.fallbacks_used) : "—";
+      document.getElementById("kpiLatency").textContent = hasData && k.avg_pipeline_ms !== null ? `${k.avg_pipeline_ms} ms` : "—";
+
+      const st = document.getElementById("kpiSuccessTrend");
+      if (k && k.trend_success) { st.textContent = k.trend_success; st.classList.remove("hidden"); } else st.classList.add("hidden");
+
+      const lt = document.getElementById("kpiLatencyTrend");
+      if (k && k.trend_latency) { lt.textContent = k.trend_latency; lt.classList.remove("hidden"); } else lt.classList.add("hidden");
+
+      const tm = document.getElementById("kpiTotalMeta");
+      if (hasData && k.failures > 0) { tm.textContent = `${k.failures} err`; tm.classList.remove("hidden"); } else tm.classList.add("hidden");
+    }
+
+    function renderLastResponse(r) {
+      renderMethodStatus(r);
+      const card = document.getElementById("lastResponseCard");
+      const pill = document.getElementById("lastRequestSummaryPill");
+      if (!r) { card.classList.add("hidden"); pill.classList.add("hidden"); return; }
+
+      const badgeStyle = {
+        success: "bg-emerald-500/15 text-emerald-300 border border-emerald-500/35",
+        auto_healed: "bg-cyan-500/15 text-cyan-300 border border-cyan-400/35",
+        fallback: "bg-fuchsia-500/15 text-fuchsia-300 border border-fuchsia-400/35",
+        error: "bg-rose-500/15 text-rose-300 border border-rose-500/35"
+      }[r.outcome] || "bg-slate-800 text-slate-300";
+
+      card.classList.remove("hidden");
+      pill.classList.remove("hidden");
+      pill.textContent = `Last: ${r.method} ${r.status_code ?? "ERR"} • ${r.pipeline_ms} ms`;
+
+      const ob = document.getElementById("respOutcomeBadge");
+      ob.className = `text-[11px] font-mono-tech font-bold px-2 py-0.5 rounded-full ${badgeStyle}`;
+      ob.textContent = r.outcome.toUpperCase();
+
+      document.getElementById("respSimBadge").classList.toggle("hidden", !r.simulated);
+      document.getElementById("respStatusMeta").textContent = `${r.method} ${r.url} → HTTP ${r.status_code ?? "—"}`;
+      document.getElementById("respTimingMeta").textContent = `${r.attempts} attempt(s) • ${r.retries} retry(s) • ${r.pipeline_ms} ms`;
+      document.getElementById("respPayloadPreview").textContent = r.payload_preview || r.error || "(empty response body)";
+    }
+
+    function nodeStyleMap(status) {
+      switch (status) {
+        case "ok": return { card: "border-emerald-500/40 bg-emerald-500/10", dot: "bg-emerald-400", text: "text-emerald-300", label: "OK", conn: "pipe-connector-ok" };
+        case "recovered": return { card: "border-cyan-400/55 bg-cyan-500/12", dot: "bg-cyan-400 active-pulse", text: "text-cyan-200", label: "Recovered", conn: "pipe-connector-active" };
+        case "warning": return { card: "border-amber-500/45 bg-amber-500/10", dot: "bg-amber-400", text: "text-amber-300", label: "Active", conn: "pipe-connector-warn" };
+        case "error": return { card: "border-rose-500/50 bg-rose-500/12", dot: "bg-rose-500", text: "text-rose-300", label: "Error", conn: "pipe-connector-warn" };
+        case "skipped": return { card: "border-slate-800/90 bg-slate-900/45 opacity-60", dot: "bg-slate-600", text: "text-slate-500", label: "Skipped", conn: "pipe-connector-idle" };
+        default: return { card: "border-slate-800 bg-slate-900/60", dot: "bg-slate-500", text: "text-slate-400", label: "Idle", conn: "pipe-connector-idle" };
       }
     }
+
+    function renderNodeRow(containerId, nodes, isRecovery) {
+      const container = document.getElementById(containerId);
+      container.innerHTML = "";
+      nodes.forEach((node, idx) => {
+        const st = nodeStyleMap(node.status);
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = `pipeline-node flex-1 min-w-0 text-left rounded-xl border p-3 ${st.card} ${selectedNodeId === node.id ? "selected" : ""}`;
+        btn.onclick = () => inspectNode(node);
+        const dur = node.duration_ms !== null && node.duration_ms !== undefined ? `${node.duration_ms} ms` : "—";
+        btn.innerHTML = `
+          <div class="flex items-center justify-between gap-1.5">
+            <span class="inline-flex items-center gap-1.5 text-[10px] font-mono-tech font-bold uppercase ${st.text}">
+              <span class="w-2 h-2 rounded-full ${st.dot}"></span>${st.label}
+            </span>
+            <span class="text-[10px] font-mono-tech text-slate-400">${dur}</span>
+          </div>
+          <div class="text-xs font-semibold text-white mt-2 leading-tight">${escapeHtml(node.label)}</div>
+          <div class="text-[10px] font-mono-tech text-slate-500 mt-1 truncate">${escapeHtml(node.module)}</div>
+        `;
+        container.appendChild(btn);
+
+        if (idx < nodes.length - 1) {
+          const conn = document.createElement("div");
+          conn.className = `hidden lg:block self-center w-4 h-[2px] rounded-full shrink-0 ${st.conn}`;
+          container.appendChild(conn);
+
+          const vConn = document.createElement("div");
+          vConn.className = `lg:hidden self-center w-[2px] h-2.5 rounded-full ${isRecovery ? "bg-slate-700/80" : "bg-cyan-500/35"}`;
+          container.appendChild(vConn);
+        }
+      });
+    }
+
+    function renderPipeline(pipeline) {
+      const pNodes = pipeline ? pipeline.primary_nodes : DEFAULT_PRIMARY_NODES;
+      const rNodes = pipeline ? pipeline.recovery_nodes : DEFAULT_RECOVERY_NODES;
+      renderNodeRow("primaryPipelineRow", pNodes, false);
+      renderNodeRow("recoveryPipelineRow", rNodes, true);
+
+      const tag = document.getElementById("pipelineModeTag");
+      const timing = document.getElementById("primaryPathTiming");
+      const hint = document.getElementById("recoveryPathHint");
+
+      if (!pipeline) {
+        tag.textContent = "Awaiting request";
+        tag.className = "px-2.5 py-1 rounded-full border border-slate-700 bg-slate-900/80 text-slate-400 font-mono-tech";
+        timing.textContent = "";
+        hint.textContent = "Activates only when errors, retries, rate limits, failover, or fallbacks occur.";
+        return;
+      }
+
+      tag.innerHTML = `${pipeline.simulated ? '<span class="sim-badge mr-1">SIM</span>' : ""}${escapeHtml(pipeline.method)} • ${escapeHtml(pipeline.outcome.toUpperCase())}`;
+      tag.className = "px-2.5 py-1 rounded-full border border-cyan-500/35 bg-cyan-500/10 text-cyan-200 font-mono-tech inline-flex items-center gap-1";
+      timing.textContent = `Total: ${pipeline.total_ms} ms`;
+      hint.textContent = pipeline.recovery_active
+        ? "Recovery pipeline executed during this request — click amber/cyan/red stages for exact event data."
+        : "Not needed on this request (clean first-attempt success).";
+
+      if (selectedNodeId) {
+        const found = [...pNodes, ...rNodes].find(n => n.id === selectedNodeId);
+        if (found) inspectNode(found);
+      }
+    }
+
+    function inspectNode(node) {
+      selectedNodeId = node.id;
+      const st = nodeStyleMap(node.status);
+      document.getElementById("inspectorTitle").textContent = node.label;
+      const badge = document.getElementById("inspectorStatus");
+      badge.className = `text-[10px] font-mono-tech font-bold px-2 py-0.5 rounded-full uppercase border ${st.card} ${st.text}`;
+      badge.textContent = st.label;
+      badge.classList.remove("hidden");
+      document.getElementById("inspectorModule").textContent = node.module;
+      document.getElementById("inspectorDesc").textContent = node.description;
+      const det = document.getElementById("inspectorDetails");
+      if (node.details && Object.keys(node.details).length > 0) {
+        det.textContent = JSON.stringify(node.details, null, 2);
+        det.classList.remove("hidden");
+      } else {
+        det.classList.add("hidden");
+      }
+      // Highlight selection cleanly
+      document.querySelectorAll(".pipeline-node").forEach(el => el.classList.remove("selected"));
+      if (appState && appState.last_pipeline) {
+        renderNodeRow("primaryPipelineRow", appState.last_pipeline.primary_nodes, false);
+        renderNodeRow("recoveryPipelineRow", appState.last_pipeline.recovery_nodes, true);
+      }
+    }
+
+    function renderTopology(topo) {
+      document.getElementById("routingStrategyBadge").textContent = `Strategy: ${topo.routing_strategy} • Failover: ${topo.failover_enabled ? "ON" : "OFF"}`;
+      document.getElementById("failoverAlert").classList.toggle("hidden", !topo.failover_occurred);
+      const eps = topo.endpoints || [];
+      const activeCount = eps.filter(e => e.requests > 0).length;
+      document.getElementById("topologyCount").textContent = `${activeCount} active`;
+
+      const container = document.getElementById("topologyEndpoints");
+      if (!eps.length) {
+        container.innerHTML = `<div class="sm:col-span-2 rounded-xl border border-slate-800 bg-slate-950/60 p-4 text-xs text-slate-500 text-center">No endpoint traffic recorded yet.</div>`;
+        return;
+      }
+
+      container.innerHTML = eps.map(ep => {
+        const isHealthy = ep.health_state === "HEALTHY";
+        const isIdle = ep.health_state === "IDLE";
+        const borderCls = ep.selected ? "border-cyan-400/55 bg-cyan-950/20" : (isHealthy || isIdle ? "border-slate-800 bg-slate-950/65" : "border-rose-500/45 bg-rose-950/20");
+        const pillCls = isIdle ? "text-slate-400 bg-slate-800 border-slate-700" : (isHealthy ? "text-emerald-300 bg-emerald-500/12 border-emerald-500/35" : "text-rose-300 bg-rose-500/12 border-rose-500/35");
+        return `
+          <div class="rounded-xl border p-3.5 space-y-2 ${borderCls}">
+            <div class="flex items-center justify-between gap-2">
+              <span class="text-[10px] font-mono-tech uppercase text-slate-400">${escapeHtml(ep.role)}${ep.selected ? " • Selected" : ""}</span>
+              <span class="text-[10px] font-mono-tech font-bold px-2 py-0.5 rounded-full border ${pillCls}">${escapeHtml(ep.health_state)}</span>
+            </div>
+            <div class="font-mono-tech text-xs text-white truncate" title="${escapeHtml(ep.endpoint)}">${escapeHtml(ep.endpoint)}</div>
+            <div class="flex items-center justify-between text-[11px] font-mono-tech text-slate-400">
+              <span>Req: <strong class="text-slate-200">${ep.requests}</strong></span>
+              <span>Avail: <strong class="text-slate-200">${ep.availability_pct !== null ? ep.availability_pct + "%" : "—"}</strong></span>
+              <span>FSM: <strong class="text-slate-200">${escapeHtml(ep.breaker_state)}</strong></span>
+            </div>
+          </div>`;
+      }).join("");
+    }
+
+    function renderBreaker(cb) {
+      const states = [
+        ["cbStateClosed", "CLOSED", "border-emerald-500/55 bg-emerald-500/14 text-emerald-300 shadow-[0_0_20px_-8px_rgba(16,185,129,0.75)]"],
+        ["cbStateOpen", "OPEN", "border-rose-500/60 bg-rose-500/14 text-rose-300 shadow-[0_0_20px_-8px_rgba(244,63,94,0.85)]"],
+        ["cbStateHalf", "HALF_OPEN", "border-amber-500/60 bg-amber-500/14 text-amber-300 shadow-[0_0_20px_-8px_rgba(245,158,11,0.8)]"]
+      ];
+      states.forEach(([id, name, activeCls]) => {
+        const el = document.getElementById(id);
+        el.className = `rounded-xl p-3 border text-center transition-all ${cb.state === name ? activeCls : "border-slate-800 bg-slate-950/60 text-slate-500"}`;
+      });
+
+      document.getElementById("cbFailures").textContent = `${cb.window_failures ?? 0} / ${cb.failure_threshold}`;
+      document.getElementById("cbWindow").textContent = String(cb.window_size ?? 10);
+      document.getElementById("cbTimeout").textContent = `${cb.recovery_timeout_s ?? 10}s`;
+      document.getElementById("cbCooldownBadge").textContent = cb.state === "OPEN" ? `Cooldown: ${cb.cooldown_remaining_s}s` : "Cooldown: —";
+      document.getElementById("cbLastSuccess").textContent = cb.last_success_at ? fmtTime(cb.last_success_at) : "—";
+
+      const tr = document.getElementById("cbTransitions");
+      if (!cb.transitions || !cb.transitions.length) {
+        tr.innerHTML = `<div class="text-xs text-slate-500 bg-slate-950/60 border border-slate-800/80 rounded-lg px-3 py-2">No transitions recorded yet.</div>`;
+      } else {
+        tr.innerHTML = cb.transitions.slice(0, 8).map(t => `
+          <div class="rounded-lg bg-slate-950/75 border border-slate-800/80 px-3 py-1.5 flex items-center justify-between gap-2 text-[11px]">
+            <div class="truncate">
+              <span class="font-mono-tech font-semibold text-white">${escapeHtml(t.from_state)} → ${escapeHtml(t.to_state)}</span>
+              ${t.simulated ? '<span class="sim-badge ml-1.5">SIM</span>' : ""}
+              <span class="text-slate-400 ml-1.5">${escapeHtml(t.reason)}</span>
+            </div>
+            <span class="font-mono-tech text-[10px] text-slate-500 shrink-0">${fmtTime(t.timestamp)}</span>
+          </div>`).join("");
+      }
+    }
+
+    function setEventFilter(filter) {
+      activeEventFilter = filter;
+      document.querySelectorAll(".evt-filter").forEach(btn => {
+        const active = btn.dataset.filter === filter;
+        btn.className = active
+          ? "evt-filter px-2.5 py-1 rounded-md text-[11px] font-semibold bg-cyan-500/15 text-cyan-300 border border-cyan-400/35"
+          : "evt-filter px-2.5 py-1 rounded-md text-[11px] font-medium bg-slate-800/80 text-slate-400 border border-slate-700/80 hover:text-slate-200";
+      });
+      if (appState) renderEvents(appState.events || []);
+    }
+
+    function renderEvents(events) {
+      const tbody = document.getElementById("eventTableBody");
+      const filtered = (events || []).filter(e => activeEventFilter === "all" || e.level === activeEventFilter);
+      if (!filtered.length) {
+        tbody.innerHTML = `<tr><td colspan="5" class="px-4 py-10 text-center text-slate-500">${events && events.length ? "No events match the selected filter." : "No events recorded yet. Dispatch a request or run a simulation to populate the live stream."}</td></tr>`;
+        return;
+      }
+
+      const statusBadge = {
+        success: "bg-emerald-500/12 text-emerald-300 border-emerald-500/30",
+        warning: "bg-amber-500/12 text-amber-300 border-amber-500/35",
+        error: "bg-rose-500/12 text-rose-300 border-rose-500/35",
+        info: "bg-blue-500/12 text-blue-300 border-blue-400/30"
+      };
+
+      tbody.innerHTML = filtered.slice(0, 80).map(e => `
+        <tr class="hover:bg-slate-800/35 transition-colors">
+          <td class="px-3 py-2 font-mono-tech text-[11px] text-slate-500 whitespace-nowrap">${fmtTime(e.timestamp)}</td>
+          <td class="px-3 py-2">
+            <div class="font-medium text-slate-200 flex items-center gap-1.5 flex-wrap">
+              <span>${escapeHtml(e.event_name)}</span>
+              ${e.method ? `<span class="font-mono-tech text-[9px] font-bold px-1.5 py-0.5 rounded bg-slate-800 border border-slate-700 text-cyan-300">${escapeHtml(e.method)}</span>` : ""}
+              ${e.simulated ? '<span class="sim-badge">SIM</span>' : ""}
+            </div>
+            <div class="text-[11px] text-slate-400 font-mono-tech break-all">${escapeHtml(e.message)}</div>
+          </td>
+          <td class="px-3 py-2 font-mono-tech text-[11px] text-slate-300 whitespace-nowrap">${e.attempt ?? "—"}</td>
+          <td class="px-3 py-2 whitespace-nowrap"><span class="font-mono-tech text-[10px] font-bold px-2 py-0.5 rounded-full border ${statusBadge[e.level] || statusBadge.info}">${escapeHtml(e.status)}</span></td>
+          <td class="px-3 py-2 font-mono-tech text-[11px] text-slate-300 text-right whitespace-nowrap">${e.duration_ms !== null && e.duration_ms !== undefined ? `${e.duration_ms} ms` : "—"}</td>
+        </tr>`).join("");
+    }
+
+    // ── Zero-Dependency SVG Charts (Strictly real data, honest empty states) ─
+    function emptyChart(msg = "Awaiting real request data") {
+      return `<div class="text-center space-y-1.5"><div class="w-8 h-8 mx-auto rounded-full border border-slate-800 bg-slate-900/80 flex items-center justify-center text-slate-600"><svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M3 3v18h18"/><path d="M7 14l4-4 3 3 5-6"/></svg></div><div class="text-[11px] text-slate-500">${escapeHtml(msg)}</div></div>`;
+    }
+
+    function renderCharts(history, kpis, topology) {
+      const h = history || [];
+      document.getElementById("analyticsCount").textContent = `${h.length} data point${h.length === 1 ? "" : "s"}`;
+
+      if (!h.length) {
+        ["chartVolume", "chartOutcomes", "chartLatency", "chartRetries", "chartRecoveries", "chartAvailability"].forEach(id => {
+          document.getElementById(id).innerHTML = emptyChart();
+        });
+        return;
+      }
+
+      const slice = h.slice(-18);
+
+      // 1. Request volume (outcome-colored bars per request)
+      const w = 320, ht = 140, pad = 20;
+      const bw = Math.max(6, (w - pad * 2) / slice.length - 4);
+      const outcomeColor = { success: "#10b981", auto_healed: "#22d3ee", fallback: "#d946ef", error: "#f43f5e" };
+      document.getElementById("chartVolume").innerHTML = `
+        <svg viewBox="0 0 ${w} ${ht}" class="w-full h-full">
+          <line x1="${pad}" y1="${ht - pad}" x2="${w - pad}" y2="${ht - pad}" stroke="#1e293b" stroke-width="1"/>
+          ${slice.map((d, i) => {
+            const x = pad + i * ((w - pad * 2) / slice.length) + 2;
+            const barH = 26 + (d.retries + 1) * 18;
+            const y = Math.max(12, ht - pad - barH);
+            return `<rect x="${x.toFixed(1)}" y="${y.toFixed(1)}" width="${bw.toFixed(1)}" height="${(ht - pad - y).toFixed(1)}" rx="3" fill="${outcomeColor[d.outcome] || "#3b82f6"}" opacity="0.88"><title>#${d.seq} ${d.outcome} (${d.retries + 1} att)</title></rect>`;
+          }).join("")}
+        </svg>`;
+
+      // 2. Outcome distribution donut
+      const counts = [
+        { label: "Success", val: Math.max(0, kpis.total_requests - kpis.auto_healed - kpis.fallbacks_used - kpis.failures), color: "#10b981" },
+        { label: "Auto-Healed", val: kpis.auto_healed, color: "#22d3ee" },
+        { label: "Fallback", val: kpis.fallbacks_used, color: "#d946ef" },
+        { label: "Error", val: kpis.failures, color: "#f43f5e" }
+      ].filter(c => c.val > 0);
+      const totalC = counts.reduce((s, c) => s + c.val, 0) || 1;
+      const r = 46, circ = 2 * Math.PI * r;
+      let offset = 0;
+      const segs = counts.map(c => {
+        const len = (c.val / totalC) * circ;
+        const svg = `<circle cx="65" cy="65" r="${r}" fill="none" stroke="${c.color}" stroke-width="16" stroke-dasharray="${len.toFixed(2)} ${(circ - len).toFixed(2)}" stroke-dashoffset="${(-offset).toFixed(2)}" transform="rotate(-90 65 65)"/>`;
+        offset += len;
+        return svg;
+      }).join("");
+      document.getElementById("chartOutcomes").innerHTML = `
+        <div class="flex items-center justify-center gap-4 w-full">
+          <svg viewBox="0 0 130 130" class="w-32 h-32 shrink-0">${segs}<text x="65" y="69" text-anchor="middle" fill="#f8fafc" font-size="16" font-weight="700" font-family="monospace">${kpis.total_requests}</text></svg>
+          <div class="space-y-1.5 text-[11px]">${counts.map(c => `<div class="flex items-center gap-2"><span class="w-2.5 h-2.5 rounded-sm shrink-0" style="background:${c.color}"></span><span class="text-slate-300">${c.label}</span><span class="font-mono-tech text-slate-400 ml-auto">${c.val}</span></div>`).join("")}</div>
+        </div>`;
+
+      // 3. Latency trend line chart
+      const maxLat = Math.max(10, ...slice.map(d => d.pipeline_ms || 0));
+      const pts = slice.map((d, i) => {
+        const x = slice.length === 1 ? w / 2 : pad + (i / (slice.length - 1)) * (w - pad * 2);
+        const y = ht - pad - ((d.pipeline_ms || 0) / maxLat) * (ht - pad * 2);
+        return [x, y];
+      });
+      const linePath = pts.map((p, i) => `${i === 0 ? "M" : "L"}${p[0].toFixed(1)},${p[1].toFixed(1)}`).join(" ");
+      const areaPath = `${linePath} L${pts[pts.length - 1][0].toFixed(1)},${ht - pad} L${pts[0][0].toFixed(1)},${ht - pad} Z`;
+      document.getElementById("chartLatency").innerHTML = `
+        <svg viewBox="0 0 ${w} ${ht}" class="w-full h-full">
+          <defs><linearGradient id="latGrad" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#22d3ee" stop-opacity="0.35"/><stop offset="100%" stop-color="#22d3ee" stop-opacity="0"/></linearGradient></defs>
+          <line x1="${pad}" y1="${ht - pad}" x2="${w - pad}" y2="${ht - pad}" stroke="#1e293b"/>
+          <text x="${pad}" y="12" fill="#64748b" font-size="9" font-family="monospace">${maxLat.toFixed(0)} ms</text>
+          ${slice.length > 1 ? `<path d="${areaPath}" fill="url(#latGrad)"/><path d="${linePath}" fill="none" stroke="#22d3ee" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>` : ""}
+          ${pts.map((p, i) => `<circle cx="${p[0].toFixed(1)}" cy="${p[1].toFixed(1)}" r="3.2" fill="#22d3ee"><title>#${slice[i].seq}: ${slice[i].pipeline_ms} ms</title></circle>`).join("")}
+        </svg>`;
+
+      // 4. Retry frequency bars
+      const maxRet = Math.max(2, ...slice.map(d => d.retries || 0));
+      document.getElementById("chartRetries").innerHTML = `
+        <svg viewBox="0 0 ${w} ${ht}" class="w-full h-full">
+          <line x1="${pad}" y1="${ht - pad}" x2="${w - pad}" y2="${ht - pad}" stroke="#1e293b"/>
+          <text x="${pad}" y="12" fill="#64748b" font-size="9" font-family="monospace">max ${maxRet}</text>
+          ${slice.map((d, i) => {
+            const x = pad + i * ((w - pad * 2) / slice.length) + 2;
+            const barH = ((d.retries || 0) / maxRet) * (ht - pad * 2);
+            const y = ht - pad - barH;
+            return `<rect x="${x.toFixed(1)}" y="${(barH > 0 ? y : ht - pad - 2).toFixed(1)}" width="${bw.toFixed(1)}" height="${(barH > 0 ? barH : 2).toFixed(1)}" rx="2.5" fill="${d.retries > 0 ? "#f59e0b" : "#334155"}"><title>#${d.seq}: ${d.retries} retry(s)</title></rect>`;
+          }).join("")}
+        </svg>`;
+
+      // 5. Cumulative recovery trend
+      let cum = 0;
+      const recSeries = slice.map(d => { if (d.outcome === "auto_healed" || d.outcome === "fallback") cum++; return cum; });
+      const maxRec = Math.max(1, ...recSeries);
+      const rPts = recSeries.map((v, i) => [slice.length === 1 ? w / 2 : pad + (i / (slice.length - 1)) * (w - pad * 2), ht - pad - (v / maxRec) * (ht - pad * 2)]);
+      const rLine = rPts.map((p, i) => `${i === 0 ? "M" : "L"}${p[0].toFixed(1)},${p[1].toFixed(1)}`).join(" ");
+      document.getElementById("chartRecoveries").innerHTML = `
+        <svg viewBox="0 0 ${w} ${ht}" class="w-full h-full">
+          <line x1="${pad}" y1="${ht - pad}" x2="${w - pad}" y2="${ht - pad}" stroke="#1e293b"/>
+          <text x="${pad}" y="12" fill="#64748b" font-size="9" font-family="monospace">${cum} total</text>
+          ${slice.length > 1 ? `<path d="${rLine}" fill="none" stroke="#14b8a6" stroke-width="2.2" stroke-linecap="round"/>` : ""}
+          ${rPts.map((p, i) => `<circle cx="${p[0].toFixed(1)}" cy="${p[1].toFixed(1)}" r="3.2" fill="#14b8a6"><title>After #${slice[i].seq}: ${recSeries[i]} recovered</title></circle>`).join("")}
+        </svg>`;
+
+      // 6. Measured endpoint availability bars
+      const measured = (topology.endpoints || []).filter(e => e.requests > 0);
+      if (!measured.length) {
+        document.getElementById("chartAvailability").innerHTML = emptyChart();
+      } else {
+        document.getElementById("chartAvailability").innerHTML = `
+          <div class="w-full space-y-2.5 self-start">${measured.map(ep => {
+            const pct = ep.availability_pct ?? 0;
+            const col = pct >= 90 ? "bg-emerald-400" : (pct >= 50 ? "bg-amber-400" : "bg-rose-500");
+            return `<div class="space-y-1">
+              <div class="flex items-center justify-between gap-2 text-[11px] font-mono-tech"><span class="text-slate-300 truncate">${escapeHtml(ep.endpoint)}</span><span class="text-white font-semibold shrink-0">${pct}%</span></div>
+              <div class="w-full h-2 rounded-full bg-slate-800 overflow-hidden"><div class="h-full rounded-full ${col} transition-all" style="width:${pct}%"></div></div>
+            </div>`;
+          }).join("")}</div>`;
+      }
+    }
+
+    // Active nav highlight on scroll
+    const navLinks = Array.from(document.querySelectorAll("[data-nav]"));
+    navLinks.forEach(a => a.addEventListener("click", () => {
+      navLinks.forEach(n => n.classList.remove("active"));
+      a.classList.add("active");
+    }));
+
+    // Boot
+    updateCodeSnippets();
+    renderPipeline(null);
+    initConnection();
   </script>
 </body>
 </html>
-

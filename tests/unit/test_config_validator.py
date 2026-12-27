@@ -2,6 +2,7 @@
 Unit tests for ConfigValidator.
 Tests verify that valid configs pass and invalid configs raise ConfigurationError.
 """
+
 from __future__ import annotations
 
 import pytest
@@ -41,9 +42,7 @@ class TestValidConfig:
             endpoints=("https://secondary.example.com",),
             timeout=TimeoutConfig(connect=3.0, read=10.0, total=30.0),
             retry=RetryConfig(max_attempts=4, backoff="exponential", jitter=True),
-            circuit_breaker=CircuitBreakerConfig(
-                failure_threshold=5, recovery_timeout=30.0
-            ),
+            circuit_breaker=CircuitBreakerConfig(failure_threshold=5, recovery_timeout=30.0),
         )
         validator.validate(config)  # must not raise
 
@@ -200,6 +199,7 @@ class TestSSLWarning:
         )
         # No warning should be emitted
         import warnings
+
         with warnings.catch_warnings():
             warnings.simplefilter("error")
             validator.validate(config)  # must not raise or warn

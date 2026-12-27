@@ -69,9 +69,7 @@ class TestSelfHealingClientSync:
         assert len(transport.requests) == 3
 
     def test_sync_all_http_methods_and_context_manager(self, clock: FakeClock) -> None:
-        transport = FakeTransport(
-            default_response=make_response(200, json_body={"success": True})
-        )
+        transport = FakeTransport(default_response=make_response(200, json_body={"success": True}))
         with SelfHealingClient(
             base_url="https://api.example.com",
             transport=transport,
@@ -370,6 +368,7 @@ class TestSelfHealingClientSync:
 
         # Line 291: raise_for_status() does not raise on 404 client error
         from self_healing_api.transport.base import TransportResponse
+
         monkeypatch.setattr(TransportResponse, "raise_for_status", lambda self: None)
         transport_noop = FakeTransport(responses=[make_response(404)])
         client_noop = SelfHealingClient(
@@ -381,4 +380,3 @@ class TestSelfHealingClientSync:
         res_noop = client_noop.get("/noop-404")
         assert res_noop.status_code == 404
         client_noop.close()
-

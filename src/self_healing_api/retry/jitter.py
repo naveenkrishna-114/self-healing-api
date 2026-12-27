@@ -20,6 +20,7 @@ decorrelated random(base, prev_delay * 3)
              produce lower average delays than full jitter.
              Requires tracking the previous delay.
 """
+
 from __future__ import annotations
 
 import random

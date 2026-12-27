@@ -181,6 +181,21 @@ mypy src/
 
 ---
 
+## Interactive Tools & Dashboards
+
+This repository also includes three ready-to-run developer tools built on top of `SelfHealingClient`:
+
+| Tool | Command | URL |
+|---|---|---|
+| **Developer Control Center** | `python control_center_server.py --port 8000` | `http://127.0.0.1:8000` |
+| **Visual Workflow Builder** | `python -m workflow_builder.server --port 8010` | `http://127.0.0.1:8010` |
+| **Live URL CLI Tester** | `python test_website.py https://httpbin.org/get` | Terminal |
+
+- **Control Center (`control_center_server.py` + `frontend/`)**: Real-time request execution, KPI tracking, Live Resilience Pipeline, Endpoint Topology, Circuit Breaker FSM, Observability Center, SVG analytics, deterministic `/demo/*` fault playground, and **Automatic HTTP Method Detection** (`method_detector.py`: OpenAPI/Swagger, RFC `Allow`, and CORS `Access-Control-Allow-Methods` fallback with clear source labeling).
+- **Isolated Workflow Builder (`workflow_builder/`)**: Standalone visual branching node-graph canvas with draggable nodes, light/dark themes, 8 customizable templates, isolated SQLite persistence (`workflow_builder/data/workflows.db`, gitignored), pause/resume/stop controls, and masked JSON/CSV execution report exports.
+
+---
+
 ## Testing
 
 ```bash
@@ -191,6 +206,7 @@ pytest tests/concurrency/   # Concurrency tests
 pytest tests/chaos/         # Chaos/failure injection tests
 pytest tests/performance/   # Performance benchmarks
 pytest                      # All tests
+pytest workflow_builder/tests/  # Isolated Workflow Builder tests
 ```
 
 ---

@@ -29,7 +29,12 @@ __license__ = "MIT"
 
 # Public config surface
 # Public client interfaces
-from self_healing_api.client import AsyncSelfHealingClient, SelfHealingClient
+from self_healing_api.client import (
+    AsyncSelfHealingClient,
+    ClientStats,
+    PipelineEvent,
+    SelfHealingClient,
+)
 from self_healing_api.config import (
     CircuitBreakerConfig,
     ClientConfig,
@@ -72,6 +77,8 @@ __all__ = [
     # Client
     "SelfHealingClient",
     "AsyncSelfHealingClient",
+    "ClientStats",
+    "PipelineEvent",
     # Config
     "ClientConfig",
     "TimeoutConfig",

@@ -33,7 +33,7 @@ def _build_httpx_timeout(request: TransportRequest) -> httpx.Timeout:
     return httpx.Timeout(
         connect=request.timeout_connect,
         read=request.timeout_read,
-        write=request.timeout_read,   # use read timeout for writes
+        write=request.timeout_read,  # use read timeout for writes
         pool=request.timeout_connect,
     )
 
@@ -90,7 +90,8 @@ class HttpxTransport(AbstractTransport):
             base_url=base_url,
             verify=verify_ssl,
             headers=default_headers or {},
-            limits=limits or httpx.Limits(
+            limits=limits
+            or httpx.Limits(
                 max_connections=100,
                 max_keepalive_connections=20,
                 keepalive_expiry=30.0,
@@ -170,7 +171,8 @@ class AsyncHttpxTransport(AbstractAsyncTransport):
         self._client = httpx.AsyncClient(
             verify=verify_ssl,
             headers=default_headers or {},
-            limits=limits or httpx.Limits(
+            limits=limits
+            or httpx.Limits(
                 max_connections=100,
                 max_keepalive_connections=20,
                 keepalive_expiry=30.0,
@@ -208,4 +210,3 @@ class AsyncHttpxTransport(AbstractAsyncTransport):
 # Aliases for consistent naming
 HTTPXTransport = HttpxTransport
 HTTPXAsyncTransport = AsyncHttpxTransport
-

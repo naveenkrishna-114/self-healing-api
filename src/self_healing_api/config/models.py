@@ -20,6 +20,7 @@ from typing import Any, Literal
 
 # ── Timeout configuration ─────────────────────────────────────────────────────
 
+
 @dataclass(frozen=True)
 class TimeoutConfig:
     """
@@ -50,6 +51,7 @@ class TimeoutConfig:
 
 
 # ── Retry configuration ───────────────────────────────────────────────────────
+
 
 @dataclass(frozen=True)
 class RetryConfig:
@@ -108,6 +110,7 @@ class RetryConfig:
 
 # ── Circuit breaker configuration ─────────────────────────────────────────────
 
+
 @dataclass(frozen=True)
 class CircuitBreakerConfig:
     """
@@ -152,6 +155,7 @@ class CircuitBreakerConfig:
 
 # ── Health monitoring configuration ───────────────────────────────────────────
 
+
 @dataclass(frozen=True)
 class HealthConfig:
     """
@@ -184,6 +188,7 @@ class HealthConfig:
 
 # ── Routing configuration ─────────────────────────────────────────────────────
 
+
 @dataclass(frozen=True)
 class RoutingConfig:
     """
@@ -206,6 +211,7 @@ class RoutingConfig:
 
 
 # ── Rate-limit configuration ──────────────────────────────────────────────────
+
 
 @dataclass(frozen=True)
 class RateLimitConfig:
@@ -232,6 +238,7 @@ class RateLimitConfig:
 
 
 # ── Fallback configuration ────────────────────────────────────────────────────
+
 
 @dataclass(frozen=True)
 class FallbackConfig:
@@ -263,6 +270,7 @@ class FallbackConfig:
 
 # ── Observability configuration ───────────────────────────────────────────────
 
+
 @dataclass(frozen=True)
 class ObservabilityConfig:
     """
@@ -287,9 +295,7 @@ class ObservabilityConfig:
 
     log_level: str = "INFO"
     mask_headers: frozenset[str] = field(
-        default_factory=lambda: frozenset(
-            {"Authorization", "X-Api-Key", "X-Auth-Token", "Cookie"}
-        )
+        default_factory=lambda: frozenset({"Authorization", "X-Api-Key", "X-Auth-Token", "Cookie"})
     )
     mask_body_fields: frozenset[str] = field(default_factory=frozenset)
     metrics_enabled: bool = False
@@ -297,6 +303,7 @@ class ObservabilityConfig:
 
 
 # ── Idempotency configuration ─────────────────────────────────────────────────
+
 
 @dataclass(frozen=True)
 class IdempotencyConfig:
@@ -323,6 +330,7 @@ class IdempotencyConfig:
 
 
 # ── Master client configuration ───────────────────────────────────────────────
+
 
 @dataclass(frozen=True)
 class ClientConfig:

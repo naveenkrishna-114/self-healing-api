@@ -32,7 +32,8 @@ class TestIdempotencyGuard:
     def test_auto_generate_key_on_retry(self) -> None:
         guard = IdempotencyGuard(IdempotencyConfig(auto_generate=True))
         headers: dict[str, str] = {}
-        result = guard.check_or_inject_key("POST", headers, attempt=2)
+        with pytest.warns(UserWarning, match="Auto-generated"):
+            result = guard.check_or_inject_key("POST", headers, attempt=2)
         assert "Idempotency-Key" in result
         assert len(result["Idempotency-Key"]) > 10
 
@@ -42,3 +43,37 @@ class TestIdempotencyGuard:
         res = guard.check_or_inject_key("POST", headers, attempt=2)
         assert res == headers
         assert res is not headers
+
+    def test_is_safe_to_retry_matrix(self) -> None:
+        strict = IdempotencyGuard(IdempotencyConfig(enabled=True, auto_generate=False))
+        assert strict.is_safe_to_retry("GET", {}) is True
+        assert strict.is_safe_to_retry("POST", {}) is False
+        assert strict.is_safe_to_retry("POST", {"idempotency-key": "k-1"}) is True
+
+        auto = IdempotencyGuard(IdempotencyConfig(enabled=True, auto_generate=True))
+        assert auto.is_safe_to_retry("POST", {}) is True
+
+        disabled = IdempotencyGuard(IdempotencyConfig(enabled=False))
+        assert disabled.is_safe_to_retry("POST", {"Idempotency-Key": "k-1"}) is False
+
+    def test_post_retries_when_explicit_idempotency_key_present(self) -> None:
+        from self_healing_api import RetryConfig, SelfHealingClient
+        from self_healing_api.transport.fake_transport import FakeTransport, make_response
+
+        transport = FakeTransport(
+            responses=[
+                make_response(status_code=503),
+                make_response(status_code=200, json_body={"ok": True}),
+            ]
+        )
+        client = SelfHealingClient(
+            base_url="https://api.example.com",
+            retry=RetryConfig(max_attempts=2, base_delay=0.01, jitter=False),
+            idempotency=IdempotencyConfig(enabled=True, auto_generate=False),
+            transport=transport,
+        )
+        resp = client.post("/orders", headers={"Idempotency-Key": "order-123"}, json={"x": 1})
+        assert resp.status_code == 200
+        assert len(transport.requests) == 2
+        assert transport.requests[0].headers["Idempotency-Key"] == "order-123"
+        assert transport.requests[1].headers["Idempotency-Key"] == "order-123"

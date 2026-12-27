@@ -1,6 +1,7 @@
 """
 Unit tests for the exception hierarchy.
 """
+
 from __future__ import annotations
 
 import pytest
@@ -225,10 +226,15 @@ def test_exception_inheritance_tree() -> None:
         MappingValidationError,
         ApprovalRequiredError,
     ]:
-        _ = exc_class("test") if exc_class not in (
-            ConfigurationValueError,
-            RetryExhaustedError,
-        ) else None
+        _ = (
+            exc_class("test")
+            if exc_class
+            not in (
+                ConfigurationValueError,
+                RetryExhaustedError,
+            )
+            else None
+        )
 
         assert issubclass(exc_class, SelfHealingError), (
             f"{exc_class.__name__} does not inherit from SelfHealingError"
