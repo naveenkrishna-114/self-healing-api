@@ -68,6 +68,8 @@ dev = [
 
 [project.urls]
 Homepage = "https://github.com/naveenkrishna-114/self-healing-api"
+"Live Demo" = "https://self-healing-api-mesh.onrender.com/"
+"Workflow Builder" = "https://self-healing-api-mesh.onrender.com/workflow-builder"
 Documentation = "https://github.com/naveenkrishna-114/self-healing-api#readme"
 Repository = "https://github.com/naveenkrishna-114/self-healing-api"
 "Bug Tracker" = "https://github.com/naveenkrishna-114/self-healing-api/issues"

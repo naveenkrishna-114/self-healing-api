@@ -2,6 +2,12 @@
 
 A reusable Python developer package for reliable API communication and controlled automated failure recovery.
 
+### Live Demo
+- **Control Center:** https://self-healing-api-mesh.onrender.com/
+- **Visual Workflow Builder:** https://self-healing-api-mesh.onrender.com/workflow-builder
+
+*(Hosted on Render free tier — the first load after inactivity may take ~30–50s to wake up.)*
+
 ---
 
 ## Overview
@@ -185,10 +191,10 @@ mypy src/
 
 This repository also includes three ready-to-run developer tools built on top of `SelfHealingClient`:
 
-| Tool | Command | URL |
+| Tool | Command | Live / Local URL |
 |---|---|---|
-| **Developer Control Center** | `python control_center_server.py --port 8000` | `http://127.0.0.1:8000` |
-| **Visual Workflow Builder** | `python -m workflow_builder.server --port 8010` | `http://127.0.0.1:8010` |
+| **Developer Control Center** | `python control_center_server.py --port 8000` | [Live](https://self-healing-api-mesh.onrender.com/) · `http://127.0.0.1:8000` |
+| **Visual Workflow Builder** | `python -m workflow_builder.server --port 8010` | [Live](https://self-healing-api-mesh.onrender.com/workflow-builder) · `http://127.0.0.1:8010` |
 | **Live URL CLI Tester** | `python test_website.py https://httpbin.org/get` | Terminal |
 
 - **Control Center (`control_center_server.py` + `frontend/`)**: Real-time request execution, KPI tracking, Live Resilience Pipeline, Endpoint Topology, Circuit Breaker FSM, Observability Center, SVG analytics, deterministic `/demo/*` fault playground, and **Automatic HTTP Method Detection** (`method_detector.py`: OpenAPI/Swagger, RFC `Allow`, and CORS `Access-Control-Allow-Methods` fallback with clear source labeling).

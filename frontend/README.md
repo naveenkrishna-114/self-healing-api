@@ -2,6 +2,9 @@
 
 This directory contains the Developer Control Center dashboard for the **Self-Healing API Resilience Package** (`self-healing-api`).
 
+**Live URL:** https://self-healing-api-mesh.onrender.com/  
+**Workflow Builder:** https://self-healing-api-mesh.onrender.com/workflow-builder
+
 ## Features
 
 - **Real Backend Integration**: Connects to `control_center_server.py` (backed directly by `SelfHealingClient`, `CircuitBreaker`, `HealthTracker`, `ObservabilityManager`, and `SecretMasker`). Falls back clearly to **Standalone Mode** when opened without the Python server.
