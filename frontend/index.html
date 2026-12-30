@@ -1,25 +1,102 @@
 <!DOCTYPE html>
-<html lang="en" class="scroll-smooth">
+<html lang="en" data-theme="light" class="scroll-smooth">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Self-Healing API Resilience Mesh — Control Center</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
   <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    (function () {
+      try {
+        var saved = localStorage.getItem("mesh_ui_theme");
+        var theme = saved === "dark" || saved === "light" ? saved : "light";
+        document.documentElement.setAttribute("data-theme", theme);
+      } catch (e) {}
+    })();
+  </script>
   <style>
-    :root {
-      --bg-void: #040914;
-      --bg-base: #070f1f;
-      --bg-surface: rgba(11, 21, 39, 0.78);
-      --bg-surface-strong: rgba(13, 25, 46, 0.94);
-      --border-subtle: rgba(148, 163, 184, 0.14);
-      --border-cyan: rgba(34, 211, 238, 0.34);
-      --accent-blue: #3b82f6;
-      --accent-cyan: #22d3ee;
-      --accent-teal: #14b8a6;
-      --accent-emerald: #10b981;
-      --accent-amber: #f59e0b;
-      --accent-rose: #f43f5e;
-      --accent-magenta: #d946ef;
+    /* Human-crafted dual theme tokens: refined Stripe / Linear / Datadog polish */
+    :root, html[data-theme="light"] {
+      --bg-canvas: #f3f5f9;
+      --bg-canvas-top: rgba(37, 99, 235, 0.045);
+      --bg-card: #ffffff;
+      --bg-subtle: #f7f9fc;
+      --bg-code: #f1f4f9;
+      --bg-header: rgba(255, 255, 255, 0.88);
+      --border: #e1e6ef;
+      --border-strong: #c7d0df;
+      --text-primary: #0f172a;
+      --text-secondary: #475569;
+      --text-muted: #64748b;
+      --accent: #1e40af;
+      --accent-2: #2563eb;
+      --accent-hover: #1d4ed8;
+      --accent-text: #ffffff;
+      --accent-soft: #eff6ff;
+      --accent-border: #bfdbfe;
+      --ok-fg: #047857;
+      --ok-bg: #ecfdf5;
+      --ok-border: #a7f3d0;
+      --warn-fg: #b45309;
+      --warn-bg: #fffbeb;
+      --warn-border: #fde68a;
+      --err-fg: #be123c;
+      --err-bg: #fff1f2;
+      --err-border: #fecdd3;
+      --info-fg: #0369a1;
+      --info-bg: #f0f9ff;
+      --info-border: #bae6fd;
+      --canvas-dot: rgba(15, 23, 42, 0.08);
+      --chart-grid: #e2e8f0;
+      --chart-label: #64748b;
+      --chart-text: #0f172a;
+      --shadow-card: 0 1px 2px rgba(15, 23, 42, 0.04), 0 8px 24px -16px rgba(15, 23, 42, 0.14);
+      --shadow-card-hover: 0 2px 6px rgba(15, 23, 42, 0.06), 0 14px 32px -18px rgba(37, 99, 235, 0.18);
+      --scroll-track: #f1f5f9;
+      --scroll-thumb: #cbd5e1;
+    }
+
+    html[data-theme="dark"] {
+      --bg-canvas: #0c0e12;
+      --bg-canvas-top: rgba(59, 130, 246, 0.07);
+      --bg-card: #14171f;
+      --bg-subtle: #1a1e28;
+      --bg-code: #0b0d12;
+      --bg-header: rgba(16, 19, 26, 0.86);
+      --border: #252a36;
+      --border-strong: #373f52;
+      --text-primary: #f1f5f9;
+      --text-secondary: #a1abbc;
+      --text-muted: #768196;
+      --accent: #2563eb;
+      --accent-2: #3b82f6;
+      --accent-hover: #3b82f6;
+      --accent-text: #ffffff;
+      --accent-soft: rgba(59, 130, 246, 0.12);
+      --accent-border: rgba(59, 130, 246, 0.35);
+      --ok-fg: #34d399;
+      --ok-bg: rgba(16, 185, 129, 0.11);
+      --ok-border: rgba(16, 185, 129, 0.28);
+      --warn-fg: #fbbf24;
+      --warn-bg: rgba(245, 158, 11, 0.11);
+      --warn-border: rgba(245, 158, 11, 0.28);
+      --err-fg: #fb7185;
+      --err-bg: rgba(244, 63, 94, 0.11);
+      --err-border: rgba(244, 63, 94, 0.28);
+      --info-fg: #60a5fa;
+      --info-bg: rgba(59, 130, 246, 0.12);
+      --info-border: rgba(59, 130, 246, 0.30);
+      --canvas-dot: rgba(255, 255, 255, 0.07);
+      --chart-grid: #252a36;
+      --chart-label: #768196;
+      --chart-text: #f1f5f9;
+      --shadow-card: 0 1px 2px rgba(0, 0, 0, 0.35), 0 10px 28px -18px rgba(0, 0, 0, 0.65);
+      --shadow-card-hover: 0 4px 14px rgba(0, 0, 0, 0.45), 0 16px 36px -20px rgba(37, 99, 235, 0.28);
+      --scroll-track: #14171f;
+      --scroll-thumb: #313746;
     }
 
     * { box-sizing: border-box; }
@@ -27,158 +104,393 @@
     body {
       margin: 0;
       min-height: 100vh;
-      color: #e2e8f0;
-      font-family: "Inter", ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
-      background-color: var(--bg-void);
-      background-image:
-        radial-gradient(ellipse 80% 50% at 12% -10%, rgba(59, 130, 246, 0.16), transparent 55%),
-        radial-gradient(ellipse 60% 45% at 88% 0%, rgba(34, 211, 238, 0.11), transparent 52%),
-        linear-gradient(rgba(148, 163, 184, 0.03) 1px, transparent 1px),
-        linear-gradient(90deg, rgba(148, 163, 184, 0.03) 1px, transparent 1px);
-      background-size: auto, auto, 48px 48px, 48px 48px;
+      color: var(--text-primary);
+      font-family: "Plus Jakarta Sans", "Inter", ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
+      background-color: var(--bg-canvas);
+      background-image: radial-gradient(ellipse 90% 420px at 50% -120px, var(--bg-canvas-top), transparent 72%);
       overflow-x: hidden;
+      transition: background-color 0.2s ease, color 0.2s ease;
     }
 
     .font-mono-tech {
-      font-family: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      font-family: "JetBrains Mono", "Cascadia Code", ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      font-variant-numeric: tabular-nums;
     }
 
-    .glass-panel {
-      background: var(--bg-surface);
-      backdrop-filter: blur(14px);
-      -webkit-backdrop-filter: blur(14px);
-      border: 1px solid var(--border-subtle);
-      box-shadow: 0 12px 36px -18px rgba(0, 0, 0, 0.85), inset 0 1px 0 rgba(255, 255, 255, 0.03);
-      transition: border-color 0.2s ease, transform 0.2s ease, box-shadow 0.2s ease;
+    /* Elevated tactile product surfaces */
+    .glass-panel,
+    .glass-centerpiece {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      box-shadow: var(--shadow-card);
+      backdrop-filter: none;
+      -webkit-backdrop-filter: none;
+      transition: border-color 0.18s ease, box-shadow 0.18s ease, background-color 0.18s ease;
     }
 
     .glass-panel:hover {
-      border-color: rgba(56, 189, 248, 0.26);
+      border-color: var(--border-strong);
+      box-shadow: var(--shadow-card-hover);
     }
 
+    /* Pipeline centerpiece architectural dot canvas (inside card ONLY) */
     .glass-centerpiece {
-      background: linear-gradient(165deg, rgba(12, 24, 46, 0.92), rgba(7, 15, 31, 0.95));
-      border: 1px solid rgba(34, 211, 238, 0.24);
-      box-shadow: 0 0 0 1px rgba(59, 130, 246, 0.08), 0 18px 48px -22px rgba(34, 211, 238, 0.18);
+      position: relative;
+      border-color: var(--border-strong);
+    }
+    .pipeline-stage-surface {
+      background-color: var(--bg-subtle);
+      background-image: radial-gradient(var(--canvas-dot) 1px, transparent 1px);
+      background-size: 16px 16px;
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 18px;
     }
 
-    .kpi-card {
-      position: relative;
+    /* Elevated KPI strip with subtle hover highlight & tabular numerals */
+    .kpi-strip {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      box-shadow: var(--shadow-card);
+      border-radius: 14px;
       overflow: hidden;
     }
 
-    .kpi-card::before {
-      content: "";
-      position: absolute;
-      inset: 0 0 auto 0;
-      height: 1px;
-      background: linear-gradient(90deg, transparent, var(--kpi-glow, rgba(59, 130, 246, 0.6)), transparent);
-      opacity: 0.7;
+    .kpi-cell {
+      padding: 17px 20px;
+      position: relative;
+      border-right: 1px solid var(--border);
+      border-bottom: 1px solid var(--border);
+      transition: background-color 0.16s ease;
+    }
+    .kpi-cell:hover { background: var(--bg-subtle); }
+    .kpi-val {
+      font-variant-numeric: tabular-nums;
+      letter-spacing: -0.025em;
+    }
+    @media (min-width: 1280px) {
+      .kpi-cell { border-bottom: none; }
+      .kpi-cell:last-child { border-right: none; }
     }
 
-    .kpi-card:hover {
-      transform: translateY(-2px);
-      box-shadow: 0 16px 32px -18px rgba(56, 189, 248, 0.25);
+    /* Brand mark refined */
+    .brand-mark {
+      background: linear-gradient(135deg, var(--accent) 0%, var(--accent-2) 100%);
+      color: #ffffff;
+      box-shadow: 0 4px 12px -4px rgba(37, 99, 235, 0.55);
     }
 
-    /* Subtle pipeline animations */
-    @keyframes pulse-ring {
-      0%, 100% { box-shadow: 0 0 0 0 rgba(34, 211, 238, 0.35); }
-      50% { box-shadow: 0 0 0 6px rgba(34, 211, 238, 0); }
+    /* Frosted subtle top Header */
+    .site-header {
+      background: var(--bg-header);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      border-bottom: 1px solid var(--border);
     }
 
-    @keyframes flow-dash {
-      to { background-position: 24px 0; }
+    .nav-pill {
+      padding: 10px 2px;
+      margin-right: 22px;
+      border-radius: 0;
+      font-size: 13px;
+      font-weight: 500;
+      color: var(--text-muted);
+      border: none;
+      border-bottom: 2px solid transparent;
+      transition: color 0.15s ease, border-color 0.15s ease;
+      white-space: nowrap;
+      text-decoration: none;
+    }
+    .nav-pill:hover, .nav-pill:focus-visible {
+      color: var(--text-primary);
+      background: transparent;
+      border-color: var(--border-strong);
+      outline: none;
+    }
+    .nav-pill.active {
+      color: var(--accent-2);
+      font-weight: 600;
+      background: transparent;
+      border-color: var(--accent-2);
     }
 
-    @keyframes spin {
-      to { transform: rotate(360deg); }
+    /* Crisp elevated primary CTA (restrained royal blue depth, zero neon) */
+    .btn-primary {
+      background: linear-gradient(180deg, var(--accent-2) 0%, var(--accent) 100%) !important;
+      color: var(--accent-text) !important;
+      border: 1px solid var(--accent) !important;
+      box-shadow: 0 1px 2px rgba(15, 23, 42, 0.14), 0 6px 16px -8px rgba(37, 99, 235, 0.55) !important;
+    }
+    .btn-primary:hover {
+      filter: brightness(1.06);
+      transform: translateY(-0.5px);
     }
 
-    @keyframes fade-in-up {
-      from { opacity: 0; transform: translateY(6px); }
-      to { opacity: 1; transform: translateY(0); }
+    .btn-neutral {
+      background: var(--bg-card);
+      color: var(--text-primary);
+      border: 1px solid var(--border);
+      box-shadow: 0 1px 2px rgba(15, 23, 42, 0.03);
+    }
+    .btn-neutral:hover {
+      background: var(--bg-subtle);
+      border-color: var(--border-strong);
     }
 
-    .animate-fade-in { animation: fade-in-up 0.25s ease-out; }
-    .animate-spin-slow { animation: spin 0.9s linear infinite; }
-    .active-pulse { animation: pulse-ring 2.2s infinite ease-in-out; }
-
-    .pipe-connector-active {
-      background-image: linear-gradient(90deg, rgba(34, 211, 238, 0.25) 0%, rgba(34, 211, 238, 0.95) 50%, rgba(34, 211, 238, 0.25) 100%);
-      background-size: 24px 100%;
-      animation: flow-dash 1.2s linear infinite;
+    /* Unified command-palette style URL bar wrapper */
+    .command-bar {
+      background: var(--bg-card);
+      border: 1px solid var(--border-strong);
+      border-radius: 12px;
+      box-shadow: 0 1px 3px rgba(15, 23, 42, 0.05);
+      transition: border-color 0.16s ease, box-shadow 0.16s ease;
     }
-
-    .pipe-connector-ok {
-      background: linear-gradient(90deg, rgba(16, 185, 129, 0.5), rgba(34, 211, 238, 0.7));
+    .command-bar:focus-within {
+      border-color: var(--accent-2);
+      box-shadow: 0 0 0 3px var(--accent-soft);
     }
-
-    .pipe-connector-warn {
-      background: linear-gradient(90deg, rgba(245, 158, 11, 0.5), rgba(244, 63, 94, 0.7));
+    .command-bar input,
+    .command-bar select {
+      border: none !important;
+      background: transparent !important;
+      box-shadow: none !important;
     }
-
-    .pipe-connector-idle {
-      background: rgba(148, 163, 184, 0.18);
+    .command-divider {
+      border-color: var(--border);
     }
-
-    .pipeline-node {
-      cursor: pointer;
-      transition: transform 0.18s ease, border-color 0.18s ease, background-color 0.18s ease, box-shadow 0.18s ease;
-    }
-
-    .pipeline-node:hover {
-      transform: translateY(-2px);
-      border-color: rgba(34, 211, 238, 0.55);
-    }
-
-    .pipeline-node.selected {
-      box-shadow: 0 0 0 2px rgba(34, 211, 238, 0.55), 0 8px 24px -10px rgba(34, 211, 238, 0.4);
-    }
-
-    .thin-scroll::-webkit-scrollbar { width: 6px; height: 6px; }
-    .thin-scroll::-webkit-scrollbar-track { background: rgba(15, 23, 42, 0.4); }
-    .thin-scroll::-webkit-scrollbar-thumb { background: rgba(100, 116, 139, 0.45); border-radius: 999px; }
-    .thin-scroll::-webkit-scrollbar-thumb:hover { background: rgba(148, 163, 184, 0.7); }
 
     .sim-badge {
       display: inline-flex;
       align-items: center;
       gap: 4px;
       font-size: 10px;
-      font-weight: 700;
-      letter-spacing: 0.06em;
+      font-weight: 600;
+      letter-spacing: 0.04em;
       padding: 1px 6px;
-      border-radius: 999px;
-      background: rgba(245, 158, 11, 0.14);
-      color: #fcd34d;
-      border: 1px solid rgba(245, 158, 11, 0.35);
+      border-radius: 4px;
+      background: var(--warn-bg);
+      color: var(--warn-fg);
+      border: 1px solid var(--warn-border);
       text-transform: uppercase;
       white-space: nowrap;
     }
 
-    .nav-pill {
-      padding: 5px 11px;
-      border-radius: 8px;
-      font-size: 12px;
-      font-weight: 500;
-      color: #94a3b8;
-      border: 1px solid transparent;
-      transition: all 0.16s ease;
-      white-space: nowrap;
+    /* Minimal subtle animations */
+    @keyframes subtle-pulse {
+      0%, 100% { opacity: 1; }
+      50% { opacity: 0.45; }
+    }
+    @keyframes spin { to { transform: rotate(360deg); } }
+    @keyframes fade-in-up {
+      from { opacity: 0; transform: translateY(4px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    .animate-fade-in { animation: fade-in-up 0.2s ease-out; }
+    .animate-spin-slow { animation: spin 0.9s linear infinite; }
+    .active-pulse { animation: subtle-pulse 2.2s ease-in-out infinite; }
+
+    .pipe-connector-active { background: var(--info-fg); opacity: 0.7; }
+    .pipe-connector-ok { background: var(--ok-fg); opacity: 0.45; }
+    .pipe-connector-warn { background: var(--warn-fg); opacity: 0.55; }
+    .pipe-connector-idle { background: var(--border); }
+
+    .pipeline-node {
+      cursor: pointer;
+      transition: border-color 0.14s ease, background-color 0.14s ease;
+    }
+    .pipeline-node:hover { border-color: var(--border-strong); }
+    .pipeline-node.selected {
+      box-shadow: 0 0 0 2px var(--info-border);
+      border-color: var(--info-fg) !important;
     }
 
-    .nav-pill:hover, .nav-pill:focus-visible {
-      color: #f1f5f9;
-      background: rgba(30, 41, 59, 0.75);
-      border-color: rgba(56, 189, 248, 0.25);
-      outline: none;
+    .kbd-hint {
+      font-family: "JetBrains Mono", ui-monospace, monospace;
+      font-size: 10px;
+      padding: 1px 5px;
+      border-radius: 4px;
+      border: 1px solid var(--border);
+      background: var(--bg-subtle);
+      color: var(--text-muted);
     }
 
-    .nav-pill.active {
-      color: #67e8f9;
-      background: rgba(34, 211, 238, 0.1);
-      border-color: rgba(34, 211, 238, 0.3);
+    .thin-scroll::-webkit-scrollbar { width: 6px; height: 6px; }
+    .thin-scroll::-webkit-scrollbar-track { background: var(--scroll-track); }
+    .thin-scroll::-webkit-scrollbar-thumb { background: var(--scroll-thumb); border-radius: 999px; }
+
+    /* Seamless dual-theme mapping for legacy Tailwind dark utility classes */
+    html[data-theme="light"] .text-white,
+    html[data-theme="light"] .text-slate-100,
+    html[data-theme="light"] .text-slate-200 { color: var(--text-primary) !important; }
+    html[data-theme="light"] .text-slate-300 { color: var(--text-secondary) !important; }
+    html[data-theme="light"] .text-slate-400,
+    html[data-theme="light"] .text-slate-500,
+    html[data-theme="light"] .text-slate-600 { color: var(--text-muted) !important; }
+
+    html[data-theme="light"] .bg-slate-950\/80,
+    html[data-theme="light"] .bg-slate-950\/75,
+    html[data-theme="light"] .bg-slate-950\/70,
+    html[data-theme="light"] .bg-slate-950\/65,
+    html[data-theme="light"] .bg-slate-950\/60,
+    html[data-theme="light"] .bg-\[\#050c19\],
+    html[data-theme="light"] .bg-\[\#050c19\]\/90,
+    html[data-theme="light"] .bg-\[\#050c19\]\/85,
+    html[data-theme="light"] .bg-\[\#050b16\],
+    html[data-theme="light"] .bg-\[\#040914\],
+    html[data-theme="light"] .bg-\[\#030711\],
+    html[data-theme="light"] .bg-\[\#081224\] { background-color: var(--bg-subtle) !important; }
+
+    html[data-theme="light"] .bg-slate-900\/95,
+    html[data-theme="light"] .bg-slate-900\/90,
+    html[data-theme="light"] .bg-slate-900\/80,
+    html[data-theme="light"] .bg-slate-900\/70,
+    html[data-theme="light"] .bg-slate-900\/60,
+    html[data-theme="light"] .bg-slate-900\/45,
+    html[data-theme="light"] .bg-slate-900,
+    html[data-theme="light"] .bg-slate-800\/90,
+    html[data-theme="light"] .bg-slate-800\/80,
+    html[data-theme="light"] .bg-slate-800\/70,
+    html[data-theme="light"] .bg-slate-800 { background-color: var(--bg-code) !important; }
+
+    html[data-theme="light"] .border-slate-800,
+    html[data-theme="light"] .border-slate-800\/90,
+    html[data-theme="light"] .border-slate-800\/80,
+    html[data-theme="light"] .border-slate-800\/70,
+    html[data-theme="light"] .border-slate-700,
+    html[data-theme="light"] .border-slate-700\/90,
+    html[data-theme="light"] .border-slate-700\/80 { border-color: var(--border) !important; }
+
+    html[data-theme="light"] .divide-slate-800\/60 > :not([hidden]) ~ :not([hidden]) { border-color: var(--border) !important; }
+
+    /* Calm readable semantic tints in Studio Light */
+    html[data-theme="light"] .text-cyan-200,
+    html[data-theme="light"] .text-cyan-300,
+    html[data-theme="light"] .text-blue-300 { color: #1d4ed8 !important; }
+    html[data-theme="light"] .text-emerald-200,
+    html[data-theme="light"] .text-emerald-300 { color: #047857 !important; }
+    html[data-theme="light"] .text-amber-100,
+    html[data-theme="light"] .text-amber-200,
+    html[data-theme="light"] .text-amber-300,
+    html[data-theme="light"] .text-amber-300\/90 { color: #b45309 !important; }
+    html[data-theme="light"] .text-rose-200,
+    html[data-theme="light"] .text-rose-300 { color: #be123c !important; }
+    html[data-theme="light"] .text-fuchsia-300,
+    html[data-theme="light"] .text-indigo-200,
+    html[data-theme="light"] .text-indigo-300,
+    html[data-theme="light"] .text-teal-200 { color: #3730a3 !important; }
+
+    html[data-theme="light"] .bg-cyan-950\/70,
+    html[data-theme="light"] .bg-cyan-950\/60,
+    html[data-theme="light"] .bg-cyan-950\/30,
+    html[data-theme="light"] .bg-cyan-950\/20,
+    html[data-theme="light"] .bg-cyan-500\/15,
+    html[data-theme="light"] .bg-cyan-500\/12,
+    html[data-theme="light"] .bg-cyan-500\/10,
+    html[data-theme="light"] .bg-blue-950\/30,
+    html[data-theme="light"] .bg-blue-500\/15,
+    html[data-theme="light"] .bg-blue-500\/12 { background-color: var(--info-bg) !important; }
+
+    html[data-theme="light"] .bg-emerald-950\/20,
+    html[data-theme="light"] .bg-emerald-500\/15,
+    html[data-theme="light"] .bg-emerald-500\/14,
+    html[data-theme="light"] .bg-emerald-500\/12,
+    html[data-theme="light"] .bg-emerald-500\/10 { background-color: var(--ok-bg) !important; }
+
+    html[data-theme="light"] .bg-amber-950\/60,
+    html[data-theme="light"] .bg-amber-500\/14,
+    html[data-theme="light"] .bg-amber-500\/12,
+    html[data-theme="light"] .bg-amber-500\/10 { background-color: var(--warn-bg) !important; }
+
+    html[data-theme="light"] .bg-rose-950\/60,
+    html[data-theme="light"] .bg-rose-950\/20,
+    html[data-theme="light"] .bg-rose-500\/15,
+    html[data-theme="light"] .bg-rose-500\/14,
+    html[data-theme="light"] .bg-rose-500\/12,
+    html[data-theme="light"] .bg-rose-500\/10 { background-color: var(--err-bg) !important; }
+
+    html[data-theme="light"] .bg-indigo-950\/30,
+    html[data-theme="light"] .bg-indigo-500\/10,
+    html[data-theme="light"] .bg-fuchsia-500\/15,
+    html[data-theme="light"] .bg-fuchsia-500\/10,
+    html[data-theme="light"] .bg-teal-950\/60 { background-color: #eef2ff !important; }
+
+    html[data-theme="light"] input,
+    html[data-theme="light"] select,
+    html[data-theme="light"] textarea {
+      color: var(--text-primary) !important;
+      background-color: #ffffff !important;
+      border-color: var(--border-strong) !important;
+    }
+
+    html[data-theme="light"] pre {
+      background-color: var(--bg-code) !important;
+      color: #1f2937 !important;
+      border-color: var(--border) !important;
+    }
+
+    html[data-theme="light"] .hover\:bg-slate-800\/35:hover,
+    html[data-theme="light"] .hover\:bg-slate-700:hover,
+    html[data-theme="light"] .hover\:bg-slate-800:hover {
+      background-color: #eef0f4 !important;
+    }
+
+    /* Matte Graphite Dark cleanup — strip blue tint & heavy shadows */
+    html[data-theme="dark"] .bg-slate-950\/80,
+    html[data-theme="dark"] .bg-slate-950\/75,
+    html[data-theme="dark"] .bg-slate-950\/70,
+    html[data-theme="dark"] .bg-slate-950\/65,
+    html[data-theme="dark"] .bg-slate-950\/60,
+    html[data-theme="dark"] .bg-\[\#050c19\],
+    html[data-theme="dark"] .bg-\[\#050c19\]\/90,
+    html[data-theme="dark"] .bg-\[\#050c19\]\/85,
+    html[data-theme="dark"] .bg-\[\#050b16\],
+    html[data-theme="dark"] .bg-\[\#040914\],
+    html[data-theme="dark"] .bg-\[\#030711\],
+    html[data-theme="dark"] .bg-\[\#081224\] { background-color: var(--bg-subtle) !important; }
+
+    html[data-theme="dark"] .bg-slate-900\/95,
+    html[data-theme="dark"] .bg-slate-900\/90,
+    html[data-theme="dark"] .bg-slate-900\/80,
+    html[data-theme="dark"] .bg-slate-900\/70,
+    html[data-theme="dark"] .bg-slate-900\/60,
+    html[data-theme="dark"] .bg-slate-900\/45,
+    html[data-theme="dark"] .bg-slate-900,
+    html[data-theme="dark"] .bg-slate-800\/90,
+    html[data-theme="dark"] .bg-slate-800\/80,
+    html[data-theme="dark"] .bg-slate-800\/70,
+    html[data-theme="dark"] .bg-slate-800 { background-color: #1f222a !important; }
+
+    html[data-theme="dark"] .border-slate-800,
+    html[data-theme="dark"] .border-slate-800\/90,
+    html[data-theme="dark"] .border-slate-800\/80,
+    html[data-theme="dark"] .border-slate-800\/70,
+    html[data-theme="dark"] .border-slate-700,
+    html[data-theme="dark"] .border-slate-700\/90,
+    html[data-theme="dark"] .border-slate-700\/80 { border-color: var(--border) !important; }
+
+    html[data-theme="dark"] .divide-slate-800\/60 > :not([hidden]) ~ :not([hidden]) { border-color: var(--border) !important; }
+
+    html[data-theme="dark"] input,
+    html[data-theme="dark"] select {
+      background-color: var(--bg-code) !important;
+      border-color: var(--border-strong) !important;
+      color: var(--text-primary) !important;
+    }
+
+    html[data-theme="dark"] pre {
+      background-color: var(--bg-code) !important;
+      border-color: var(--border) !important;
+    }
+
+    /* Drawer panel */
+    .drawer-backdrop {
+      background: rgba(15, 23, 42, 0.35);
+      backdrop-filter: blur(2px);
+    }
+    .drawer-panel {
+      background: var(--bg-card);
+      border-left: 1px solid var(--border);
+      box-shadow: -12px 0 32px rgba(0, 0, 0, 0.14);
     }
 
     @media (prefers-reduced-motion: reduce) {
@@ -196,63 +508,89 @@
   <!-- TOAST CONTAINER -->
   <div id="toastStack" aria-live="polite" class="fixed bottom-4 right-4 z-50 flex flex-col gap-2 max-w-[92vw] sm:max-w-sm pointer-events-none"></div>
 
-  <!-- 1. ADVANCED CONTROL CENTER HEADER -->
-  <header class="sticky top-0 z-40 border-b border-slate-800/80 bg-[#050b18]/88 backdrop-blur-xl">
-    <div class="max-w-[1440px] mx-auto px-4 sm:px-6 lg:px-8 py-3">
-      <div class="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-3">
-        <!-- BRAND + VERSION -->
-        <div class="flex items-center justify-between gap-3 min-w-0">
-          <div class="flex items-center gap-3 min-w-0">
-            <div class="w-10 h-10 shrink-0 rounded-xl bg-gradient-to-br from-blue-500/25 via-cyan-500/20 to-teal-500/25 border border-cyan-400/35 flex items-center justify-center shadow-lg shadow-cyan-500/10">
-              <svg class="w-5 h-5 text-cyan-300" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                <path d="M12 2L4 5.5v6.2c0 5.1 3.4 9.7 8 11.3 4.6-1.6 8-6.2 8-11.3V5.5L12 2z" />
-                <path d="M9 12.2l2.1 2.1L15.4 10" />
-              </svg>
+  <!-- REQUEST DETAIL & REPLAY DRAWER -->
+  <div id="detailDrawerWrap" class="hidden fixed inset-0 z-50 flex justify-end">
+    <div onclick="closeDetailDrawer()" class="drawer-backdrop flex-1"></div>
+    <aside class="drawer-panel w-full max-w-md h-full p-5 flex flex-col gap-4 overflow-y-auto thin-scroll">
+      <div class="flex items-center justify-between border-b pb-3" style="border-color:var(--border)">
+        <div>
+          <h3 class="text-sm font-semibold" style="color:var(--text-primary)">Request Details</h3>
+          <p id="drawerMeta" class="text-[11px] font-mono-tech mt-0.5" style="color:var(--text-muted)">—</p>
+        </div>
+        <button type="button" onclick="closeDetailDrawer()" class="btn-neutral px-2.5 py-1 rounded-md text-xs font-medium">Esc</button>
+      </div>
+      <div id="drawerBody" class="space-y-3 text-xs"></div>
+      <div class="mt-auto pt-3 border-t flex items-center gap-2" style="border-color:var(--border)">
+        <button id="drawerReplayBtn" type="button" class="btn-primary flex-1 px-4 py-2 rounded-lg text-xs font-semibold">Replay Request</button>
+        <button type="button" onclick="closeDetailDrawer()" class="btn-neutral px-4 py-2 rounded-lg text-xs font-medium">Close</button>
+      </div>
+    </aside>
+  </div>
+
+  <!-- 1. CLEAN TWO-ROW HUMAN-CRAFTED HEADER -->
+  <header class="site-header sticky top-0 z-40">
+    <div class="max-w-[1440px] mx-auto px-4 sm:px-6 lg:px-8">
+      <!-- Top Bar: Brand + Actions + Status -->
+      <div class="flex items-center justify-between gap-3 py-3">
+        <div class="flex items-center gap-3 min-w-0">
+          <div class="w-9 h-9 shrink-0 rounded-xl flex items-center justify-center brand-mark">
+            <svg class="w-4.5 h-4.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M12 2L4 5.5v6.2c0 5.1 3.4 9.7 8 11.3 4.6-1.6 8-6.2 8-11.3V5.5L12 2z" />
+              <path d="M9 12.2l2.1 2.1L15.4 10" />
+            </svg>
+          </div>
+          <div class="min-w-0">
+            <div class="flex items-center gap-2 flex-wrap">
+              <h1 class="text-sm sm:text-[15px] font-semibold tracking-tight" style="color:var(--text-primary)">Self-Healing API Resilience Mesh</h1>
+              <span id="pkgVersion" class="font-mono-tech text-[11px] font-medium px-1.5 py-0.5 rounded border" style="background:var(--bg-subtle);color:var(--text-muted);border-color:var(--border)">v0.1.0</span>
             </div>
-            <div class="min-w-0">
-              <div class="flex items-center gap-2 flex-wrap">
-                <h1 class="text-sm sm:text-base font-bold tracking-tight text-white truncate">Self-Healing API Resilience Mesh</h1>
-                <span id="pkgVersion" class="font-mono-tech text-[11px] font-semibold px-2 py-0.5 rounded-full bg-blue-500/15 text-blue-300 border border-blue-400/30">v0.1.0</span>
-              </div>
-              <p class="text-[11px] text-slate-400 truncate">Developer Control Center • Real-time retry, routing, breaker &amp; recovery telemetry</p>
-            </div>
+            <p class="hidden sm:block text-[11px]" style="color:var(--text-muted)">Developer Control Center — retry, routing, circuit breaker &amp; observability</p>
+          </div>
+        </div>
+
+        <div class="flex items-center gap-2 shrink-0 flex-wrap justify-end">
+          <!-- Export JSON / CSV -->
+          <button type="button" onclick="exportSessionJson()" title="Export session report as JSON" class="hidden md:inline-flex items-center gap-1 btn-neutral px-2.5 py-1.5 rounded-md text-[11px] font-medium transition">Export JSON</button>
+          <button type="button" onclick="exportSessionCsv()" title="Export request history as CSV" class="hidden md:inline-flex items-center gap-1 btn-neutral px-2.5 py-1.5 rounded-md text-[11px] font-medium transition">CSV</button>
+
+          <!-- Theme Toggle -->
+          <button id="themeToggleBtn" type="button" onclick="toggleTheme()" title="Switch Light / Dark theme" class="btn-neutral inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-md text-[11px] font-medium transition">
+            <svg id="themeIconSun" class="w-3.5 h-3.5 hidden" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/></svg>
+            <svg id="themeIconMoon" class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>
+            <span id="themeToggleLabel" class="hidden sm:inline">Dark</span>
+          </button>
+
+          <!-- Backend Connection Status -->
+          <div id="backendBadge" class="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-md text-[11px] font-medium border" style="background:var(--bg-subtle);border-color:var(--border);color:var(--text-secondary)">
+            <span id="backendDot" class="w-1.5 h-1.5 rounded-full bg-slate-400"></span>
+            <span id="backendText">Checking...</span>
           </div>
 
-          <!-- MOBILE STATUS DOT -->
-          <span id="healthBadgeMobile" class="lg:hidden inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[11px] font-semibold border border-slate-700 bg-slate-800/70 text-slate-300 shrink-0">
-            <span class="w-2 h-2 rounded-full bg-slate-400"></span>
+          <!-- Dynamic System Health Status -->
+          <div id="healthBadge" class="hidden lg:inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-md text-[11px] font-medium border" style="background:var(--bg-subtle);border-color:var(--border);color:var(--text-secondary)">
+            <span id="healthDot" class="w-1.5 h-1.5 rounded-full bg-slate-400"></span>
+            <span>Health: <strong id="healthText">Idle</strong></span>
+          </div>
+
+          <!-- Mobile Health -->
+          <span id="healthBadgeMobile" class="lg:hidden inline-flex items-center gap-1.5 px-2 py-1 rounded-md text-[11px] font-medium border shrink-0">
+            <span class="w-1.5 h-1.5 rounded-full bg-slate-400"></span>
             <span>Idle</span>
           </span>
         </div>
-
-        <!-- NAVIGATION + STATUS INDICATORS -->
-        <div class="flex items-center justify-between lg:justify-end gap-3 flex-wrap">
-          <nav aria-label="Control Center sections" class="flex items-center gap-1 overflow-x-auto thin-scroll max-w-full pb-0.5">
-            <a href="#overview" class="nav-pill active" data-nav="overview">Overview</a>
-            <a href="#testing" class="nav-pill" data-nav="testing">API Tester</a>
-            <a href="#pipeline" class="nav-pill" data-nav="pipeline">Pipeline</a>
-            <a href="#topology" class="nav-pill" data-nav="topology">Topology</a>
-            <a href="#observability" class="nav-pill" data-nav="observability">Observability</a>
-            <a href="#analytics" class="nav-pill" data-nav="analytics">Analytics</a>
-            <a href="#playground" class="nav-pill" data-nav="playground">Playground</a>
-            <a id="navWorkflowBuilder" href="/workflow-builder" class="nav-pill hidden" title="Open Visual Workflow Builder">Workflow Builder ↗</a>
-          </nav>
-
-          <div class="flex items-center gap-2 shrink-0">
-            <!-- Backend Connection Status -->
-            <div id="backendBadge" class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[11px] font-medium border border-slate-700/80 bg-slate-900/80 text-slate-300">
-              <span id="backendDot" class="w-2 h-2 rounded-full bg-slate-400"></span>
-              <span id="backendText">Checking backend...</span>
-            </div>
-
-            <!-- Dynamic System Health Status -->
-            <div id="healthBadge" class="hidden lg:inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[11px] font-semibold border border-slate-700 bg-slate-800/70 text-slate-300">
-              <span id="healthDot" class="w-2 h-2 rounded-full bg-slate-400"></span>
-              <span>Health: <strong id="healthText">Idle</strong></span>
-            </div>
-          </div>
-        </div>
       </div>
+
+      <!-- Bottom Slim Tab Navigation -->
+      <nav aria-label="Control Center sections" class="flex items-center overflow-x-auto thin-scroll border-t" style="border-color:var(--border)">
+        <a href="#overview" class="nav-pill active" data-nav="overview">Overview</a>
+        <a href="#testing" class="nav-pill" data-nav="testing">API Tester</a>
+        <a href="#pipeline" class="nav-pill" data-nav="pipeline">Pipeline</a>
+        <a href="#topology" class="nav-pill" data-nav="topology">Topology</a>
+        <a href="#observability" class="nav-pill" data-nav="observability">Observability</a>
+        <a href="#analytics" class="nav-pill" data-nav="analytics">Analytics</a>
+        <a href="#playground" class="nav-pill" data-nav="playground">Playground</a>
+        <a id="navWorkflowBuilder" href="/workflow-builder" class="nav-pill hidden ml-auto mr-0" title="Open Visual Workflow Builder">Workflow Builder ↗</a>
+      </nav>
     </div>
   </header>
 
@@ -268,86 +606,93 @@
       </button>
     </div>
 
-    <!-- 3. ADVANCED KPI CARDS -->
-    <section id="overview" aria-label="Key resilience metrics" class="scroll-mt-24 grid grid-cols-2 md:grid-cols-3 xl:grid-cols-6 gap-3.5">
-      <!-- KPI 1 -->
-      <article class="glass-panel kpi-card rounded-xl p-4" style="--kpi-glow: rgba(59,130,246,0.75);">
-        <div class="flex items-center justify-between gap-2">
-          <span class="text-[11px] font-semibold uppercase tracking-wider text-slate-400">Total Requests</span>
-          <span class="p-1.5 rounded-lg bg-blue-500/10 text-blue-400 border border-blue-400/20">
+    <!-- 3. EMPTY-STATE ONBOARDING STRIP (AUTO-HIDES AFTER FIRST REQUEST) -->
+    <div id="onboardingStrip" class="rounded-xl border px-4 py-3 flex flex-col sm:flex-row sm:items-center justify-between gap-3 text-xs" style="background:var(--bg-card);border-color:var(--border)">
+      <div class="flex flex-wrap items-center gap-x-5 gap-y-1.5" style="color:var(--text-secondary)">
+        <span class="font-semibold" style="color:var(--text-primary)">Quick start:</span>
+        <span><strong>1.</strong> Pick a preset or enter a URL</span>
+        <span><strong>2.</strong> Press <span class="kbd-hint">Ctrl+Enter</span> to send</span>
+        <span><strong>3.</strong> Inspect pipeline, latency &amp; events</span>
+      </div>
+      <button type="button" onclick="applyDemoPreset('/demo/fail-once', 'GET', 3, 2.0); sendConfiguredRequest();" class="btn-neutral px-3 py-1.5 rounded-md text-[11px] font-medium whitespace-nowrap self-start sm:self-auto transition">
+        Try fail-once recovery
+      </button>
+    </div>
+
+    <!-- 4. ELEVATED KPI METRIC STRIP (STRIPE / VERCEL STYLE) -->
+    <section id="overview" aria-label="Key resilience metrics" class="scroll-mt-28 kpi-strip grid grid-cols-2 md:grid-cols-3 xl:grid-cols-6">
+      <article class="kpi-cell">
+        <div class="flex items-center justify-between text-[11px] font-medium" style="color:var(--text-muted)">
+          <span>Total Requests</span>
+          <span class="w-6 h-6 rounded-md flex items-center justify-center" style="background:var(--bg-subtle);color:var(--text-secondary)">
             <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 12h-4l-3 9L9 3l-3 9H2"/></svg>
           </span>
         </div>
-        <div id="kpiTotal" class="mt-2.5 text-2xl sm:text-[26px] font-bold tracking-tight text-white font-mono-tech">—</div>
-        <div class="mt-1 flex items-center justify-between gap-1 text-[11px] text-slate-400">
+        <div id="kpiTotal" class="kpi-val mt-2 text-[26px] font-bold font-mono-tech" style="color:var(--text-primary)">—</div>
+        <div class="mt-0.5 flex items-center justify-between gap-1 text-[11px]" style="color:var(--text-muted)">
           <span>Dispatched calls</span>
-          <span id="kpiTotalMeta" class="hidden font-mono-tech text-[10px] text-blue-300"></span>
+          <span id="kpiTotalMeta" class="hidden font-mono-tech text-[10px]" style="color:var(--err-fg)"></span>
         </div>
       </article>
 
-      <!-- KPI 2 -->
-      <article class="glass-panel kpi-card rounded-xl p-4" style="--kpi-glow: rgba(16,185,129,0.75);">
-        <div class="flex items-center justify-between gap-2">
-          <span class="text-[11px] font-semibold uppercase tracking-wider text-slate-400">Success Rate</span>
-          <span class="p-1.5 rounded-lg bg-emerald-500/10 text-emerald-400 border border-emerald-400/20">
-            <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20 6L9 17l-5-5"/></svg>
+      <article class="kpi-cell">
+        <div class="flex items-center justify-between text-[11px] font-medium" style="color:var(--text-muted)">
+          <span>Success Rate</span>
+          <span class="w-6 h-6 rounded-md flex items-center justify-center" style="background:var(--ok-bg);color:var(--ok-fg)">
+            <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M20 6L9 17l-5-5"/></svg>
           </span>
         </div>
-        <div id="kpiSuccessRate" class="mt-2.5 text-2xl sm:text-[26px] font-bold tracking-tight text-emerald-300 font-mono-tech">—</div>
-        <div class="mt-1 flex items-center justify-between gap-1 text-[11px] text-slate-400">
+        <div id="kpiSuccessRate" class="kpi-val mt-2 text-[26px] font-bold font-mono-tech" style="color:var(--text-primary)">—</div>
+        <div class="mt-0.5 flex items-center justify-between gap-1 text-[11px]" style="color:var(--text-muted)">
           <span>2xx &amp; recovered</span>
-          <span id="kpiSuccessTrend" class="hidden font-mono-tech text-[10px] px-1.5 py-0.5 rounded bg-emerald-500/10 text-emerald-300"></span>
+          <span id="kpiSuccessTrend" class="hidden font-mono-tech text-[10px] px-1.5 py-0.5 rounded" style="background:var(--ok-bg);color:var(--ok-fg)"></span>
         </div>
       </article>
 
-      <!-- KPI 3 -->
-      <article class="glass-panel kpi-card rounded-xl p-4" style="--kpi-glow: rgba(34,211,238,0.8);">
-        <div class="flex items-center justify-between gap-2">
-          <span class="text-[11px] font-semibold uppercase tracking-wider text-slate-400">Auto-Healed</span>
-          <span class="p-1.5 rounded-lg bg-cyan-500/10 text-cyan-300 border border-cyan-400/20">
+      <article class="kpi-cell">
+        <div class="flex items-center justify-between text-[11px] font-medium" style="color:var(--text-muted)">
+          <span>Auto-Healed</span>
+          <span class="w-6 h-6 rounded-md flex items-center justify-center" style="background:var(--info-bg);color:var(--info-fg)">
             <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 12a9 9 0 0 1 15.5-6.2L21 8"/><path d="M21 3v5h-5"/><path d="M21 12a9 9 0 0 1-15.5 6.2L3 16"/><path d="M3 21v-5h5"/></svg>
           </span>
         </div>
-        <div id="kpiHealed" class="mt-2.5 text-2xl sm:text-[26px] font-bold tracking-tight text-cyan-300 font-mono-tech">—</div>
-        <div class="mt-1 text-[11px] text-slate-400">Recovered after retry</div>
+        <div id="kpiHealed" class="kpi-val mt-2 text-[26px] font-bold font-mono-tech" style="color:var(--text-primary)">—</div>
+        <div class="mt-0.5 text-[11px]" style="color:var(--text-muted)">Recovered after retry</div>
       </article>
 
-      <!-- KPI 4 -->
-      <article class="glass-panel kpi-card rounded-xl p-4" style="--kpi-glow: rgba(245,158,11,0.8);">
-        <div class="flex items-center justify-between gap-2">
-          <span class="text-[11px] font-semibold uppercase tracking-wider text-slate-400">Retries Executed</span>
-          <span class="p-1.5 rounded-lg bg-amber-500/10 text-amber-300 border border-amber-400/20">
+      <article class="kpi-cell">
+        <div class="flex items-center justify-between text-[11px] font-medium" style="color:var(--text-muted)">
+          <span>Retries Executed</span>
+          <span class="w-6 h-6 rounded-md flex items-center justify-center" style="background:var(--warn-bg);color:var(--warn-fg)">
             <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="23 4 23 10 17 10"/><path d="M20.49 15a9 9 0 1 1-2.12-9.36L23 10"/></svg>
           </span>
         </div>
-        <div id="kpiRetries" class="mt-2.5 text-2xl sm:text-[26px] font-bold tracking-tight text-amber-300 font-mono-tech">—</div>
-        <div class="mt-1 text-[11px] text-slate-400">Actual retry attempts</div>
+        <div id="kpiRetries" class="kpi-val mt-2 text-[26px] font-bold font-mono-tech" style="color:var(--text-primary)">—</div>
+        <div class="mt-0.5 text-[11px]" style="color:var(--text-muted)">Actual retry attempts</div>
       </article>
 
-      <!-- KPI 5 -->
-      <article class="glass-panel kpi-card rounded-xl p-4" style="--kpi-glow: rgba(217,70,239,0.75);">
-        <div class="flex items-center justify-between gap-2">
-          <span class="text-[11px] font-semibold uppercase tracking-wider text-slate-400">Fallbacks Used</span>
-          <span class="p-1.5 rounded-lg bg-fuchsia-500/10 text-fuchsia-300 border border-fuchsia-400/20">
+      <article class="kpi-cell">
+        <div class="flex items-center justify-between text-[11px] font-medium" style="color:var(--text-muted)">
+          <span>Fallbacks Used</span>
+          <span class="w-6 h-6 rounded-md flex items-center justify-center" style="background:var(--accent-soft);color:var(--accent-2)">
             <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2L4 5v6c0 5 3.5 9.7 8 11 4.5-1.3 8-6 8-11V5l-8-3z"/></svg>
           </span>
         </div>
-        <div id="kpiFallbacks" class="mt-2.5 text-2xl sm:text-[26px] font-bold tracking-tight text-fuchsia-300 font-mono-tech">—</div>
-        <div class="mt-1 text-[11px] text-slate-400">Degraded responses</div>
+        <div id="kpiFallbacks" class="kpi-val mt-2 text-[26px] font-bold font-mono-tech" style="color:var(--text-primary)">—</div>
+        <div class="mt-0.5 text-[11px]" style="color:var(--text-muted)">Degraded responses</div>
       </article>
 
-      <!-- KPI 6 -->
-      <article class="glass-panel kpi-card rounded-xl p-4" style="--kpi-glow: rgba(99,102,241,0.8);">
-        <div class="flex items-center justify-between gap-2">
-          <span class="text-[11px] font-semibold uppercase tracking-wider text-slate-400">Avg Pipeline Time</span>
-          <span class="p-1.5 rounded-lg bg-indigo-500/10 text-indigo-300 border border-indigo-400/20">
+      <article class="kpi-cell">
+        <div class="flex items-center justify-between text-[11px] font-medium" style="color:var(--text-muted)">
+          <span>Avg Pipeline Time</span>
+          <span class="w-6 h-6 rounded-md flex items-center justify-center" style="background:var(--bg-subtle);color:var(--text-secondary)">
             <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><polyline points="12 7 12 12 15 15"/></svg>
           </span>
         </div>
-        <div id="kpiLatency" class="mt-2.5 text-2xl sm:text-[26px] font-bold tracking-tight text-indigo-300 font-mono-tech">—</div>
-        <div class="mt-1 flex items-center justify-between gap-1 text-[11px] text-slate-400">
+        <div id="kpiLatency" class="kpi-val mt-2 text-[26px] font-bold font-mono-tech" style="color:var(--text-primary)">—</div>
+        <div class="mt-0.5 flex items-center justify-between gap-1 text-[11px]" style="color:var(--text-muted)">
           <span>Measured end-to-end</span>
-          <span id="kpiLatencyTrend" class="hidden font-mono-tech text-[10px] px-1.5 py-0.5 rounded bg-indigo-500/10 text-indigo-200"></span>
+          <span id="kpiLatencyTrend" class="hidden font-mono-tech text-[10px] px-1.5 py-0.5 rounded" style="background:var(--bg-subtle);color:var(--text-secondary)"></span>
         </div>
       </article>
     </section>
@@ -364,23 +709,19 @@
         </div>
         <div class="flex flex-wrap items-center gap-1.5">
           <span class="text-[11px] text-slate-400 mr-1">Presets:</span>
-          <button type="button" onclick="applyPreset('https://jsonplaceholder.typicode.com/todos/1', 'GET', 3, 3.0)" class="px-2.5 py-1 rounded-md text-[11px] font-medium bg-slate-800/90 hover:bg-slate-700 border border-slate-700/80 text-slate-200 transition">JSONPlaceholder</button>
-          <button type="button" onclick="applyPreset('https://api.github.com', 'GET', 3, 3.0)" class="px-2.5 py-1 rounded-md text-[11px] font-medium bg-slate-800/90 hover:bg-slate-700 border border-slate-700/80 text-slate-200 transition">GitHub REST API</button>
-          <button type="button" onclick="applyDemoPreset('/demo/fail-once', 'GET', 3, 2.0)" class="px-2.5 py-1 rounded-md text-[11px] font-medium bg-cyan-950/60 hover:bg-cyan-900/60 border border-cyan-500/35 text-cyan-200 transition">Demo: Fail-Once</button>
-          <button type="button" onclick="applyDemoPreset('/demo/503', 'GET', 3, 2.0)" class="px-2.5 py-1 rounded-md text-[11px] font-medium bg-rose-950/60 hover:bg-rose-900/60 border border-rose-500/35 text-rose-200 transition">Demo: 503</button>
-          <button type="button" onclick="applyDemoPreset('/demo/429', 'GET', 3, 3.0)" class="px-2.5 py-1 rounded-md text-[11px] font-medium bg-amber-950/60 hover:bg-amber-900/60 border border-amber-500/35 text-amber-200 transition">Demo: 429</button>
+          <button type="button" onclick="applyPreset('https://jsonplaceholder.typicode.com/todos/1', 'GET', 3, 3.0)" class="btn-neutral px-2.5 py-1 rounded-md text-[11px] font-medium transition">JSONPlaceholder</button>
+          <button type="button" onclick="applyPreset('https://api.github.com', 'GET', 3, 3.0)" class="btn-neutral px-2.5 py-1 rounded-md text-[11px] font-medium transition">GitHub REST API</button>
+          <button type="button" onclick="applyDemoPreset('/demo/fail-once', 'GET', 3, 2.0)" class="btn-neutral inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md text-[11px] font-medium transition"><span class="w-1.5 h-1.5 rounded-full bg-sky-500"></span>Fail-Once</button>
+          <button type="button" onclick="applyDemoPreset('/demo/503', 'GET', 3, 2.0)" class="btn-neutral inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md text-[11px] font-medium transition"><span class="w-1.5 h-1.5 rounded-full bg-rose-500"></span>Demo 503</button>
+          <button type="button" onclick="applyDemoPreset('/demo/429', 'GET', 3, 3.0)" class="btn-neutral inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md text-[11px] font-medium transition"><span class="w-1.5 h-1.5 rounded-full bg-amber-500"></span>Demo 429</button>
         </div>
       </div>
 
-      <!-- REQUEST INPUTS -->
-      <div class="grid grid-cols-1 md:grid-cols-12 gap-3">
-        <div class="md:col-span-6 space-y-1.5">
-          <label for="reqUrl" class="block text-[11px] font-semibold text-slate-300 uppercase tracking-wider">Endpoint URL</label>
-          <input id="reqUrl" type="url" value="https://jsonplaceholder.typicode.com/todos/1" oninput="onUrlInputChange()" placeholder="https://api.example.com/v1/resource" class="w-full font-mono-tech text-xs bg-slate-950/80 border border-slate-700/90 focus:border-cyan-400 focus:ring-2 focus:ring-cyan-400/20 rounded-lg px-3.5 py-2.5 text-white placeholder-slate-500 outline-none transition" />
-        </div>
-        <div class="md:col-span-2 space-y-1.5">
-          <label for="reqMethod" class="block text-[11px] font-semibold text-slate-300 uppercase tracking-wider">HTTP Method</label>
-          <select id="reqMethod" onchange="onMethodManualChange()" class="w-full font-mono-tech text-xs bg-slate-950/80 border border-slate-700/90 focus:border-cyan-400 focus:ring-2 focus:ring-cyan-400/20 rounded-lg px-3 py-2.5 text-white outline-none transition">
+      <!-- UNIFIED COMMAND-STYLE REQUEST BAR -->
+      <div class="command-bar grid grid-cols-1 md:grid-cols-12 items-stretch overflow-hidden">
+        <div class="md:col-span-2 px-3 py-1.5 flex flex-col justify-center border-b md:border-b-0 md:border-r command-divider">
+          <label for="reqMethod" class="text-[9px] font-bold uppercase tracking-wider" style="color:var(--text-muted)">Method</label>
+          <select id="reqMethod" onchange="onMethodManualChange()" class="w-full font-mono-tech text-xs font-bold py-0.5 outline-none cursor-pointer">
             <option value="GET">GET</option>
             <option value="POST">POST</option>
             <option value="PUT">PUT</option>
@@ -390,18 +731,22 @@
             <option value="OPTIONS">OPTIONS</option>
           </select>
         </div>
-        <div class="md:col-span-2 space-y-1.5">
-          <label for="reqRetries" class="block text-[11px] font-semibold text-slate-300 uppercase tracking-wider">Max Retries</label>
-          <select id="reqRetries" onchange="updateCodeSnippets()" class="w-full font-mono-tech text-xs bg-slate-950/80 border border-slate-700/90 focus:border-cyan-400 focus:ring-2 focus:ring-cyan-400/20 rounded-lg px-3 py-2.5 text-white outline-none transition">
+        <div class="md:col-span-6 px-3.5 py-1.5 flex flex-col justify-center border-b md:border-b-0 md:border-r command-divider">
+          <label for="reqUrl" class="text-[9px] font-bold uppercase tracking-wider" style="color:var(--text-muted)">Endpoint URL (Ctrl+K)</label>
+          <input id="reqUrl" type="url" value="https://jsonplaceholder.typicode.com/todos/1" oninput="onUrlInputChange()" placeholder="https://api.example.com/v1/resource" class="w-full font-mono-tech text-[13px] py-0.5 outline-none" />
+        </div>
+        <div class="md:col-span-2 px-3 py-1.5 flex flex-col justify-center border-b md:border-b-0 md:border-r command-divider">
+          <label for="reqRetries" class="text-[9px] font-bold uppercase tracking-wider" style="color:var(--text-muted)">Max Retries</label>
+          <select id="reqRetries" onchange="updateCodeSnippets()" class="w-full font-mono-tech text-xs font-semibold py-0.5 outline-none cursor-pointer">
             <option value="1">1 (No Retry)</option>
             <option value="2">2 Attempts</option>
             <option value="3" selected>3 Attempts</option>
             <option value="5">5 Attempts</option>
           </select>
         </div>
-        <div class="md:col-span-2 space-y-1.5">
-          <label for="reqTimeout" class="block text-[11px] font-semibold text-slate-300 uppercase tracking-wider">Timeout</label>
-          <select id="reqTimeout" onchange="updateCodeSnippets()" class="w-full font-mono-tech text-xs bg-slate-950/80 border border-slate-700/90 focus:border-cyan-400 focus:ring-2 focus:ring-cyan-400/20 rounded-lg px-3 py-2.5 text-white outline-none transition">
+        <div class="md:col-span-2 px-3 py-1.5 flex flex-col justify-center">
+          <label for="reqTimeout" class="text-[9px] font-bold uppercase tracking-wider" style="color:var(--text-muted)">Timeout</label>
+          <select id="reqTimeout" onchange="updateCodeSnippets()" class="w-full font-mono-tech text-xs font-semibold py-0.5 outline-none cursor-pointer">
             <option value="1.0">1.0s</option>
             <option value="2.0">2.0s</option>
             <option value="3.0" selected>3.0s</option>
@@ -414,25 +759,30 @@
       <!-- ACTION BAR -->
       <div class="flex flex-wrap items-center justify-between gap-3 pt-1">
         <div class="flex flex-wrap items-center gap-2.5">
-          <button id="btnSendRequest" type="button" onclick="sendConfiguredRequest()" class="inline-flex items-center gap-2 px-5 py-2.5 rounded-lg text-xs font-semibold text-white bg-gradient-to-r from-blue-600 to-cyan-500 hover:from-blue-500 hover:to-cyan-400 shadow-lg shadow-cyan-500/20 active:scale-[0.98] disabled:opacity-60 disabled:cursor-not-allowed transition">
+          <button id="btnSendRequest" type="button" onclick="sendConfiguredRequest()" class="btn-primary inline-flex items-center gap-2 px-4 py-2 rounded-lg text-xs font-semibold active:scale-[0.98] disabled:opacity-60 disabled:cursor-not-allowed transition">
             <svg id="sendIcon" class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><line x1="22" y1="2" x2="11" y2="13"/><polygon points="22 2 15 22 11 13 2 9 22 2"/></svg>
             <span id="sendLabel">Send Request</span>
+            <span class="hidden sm:inline opacity-70 font-mono-tech text-[10px]">Ctrl+↵</span>
           </button>
-          <button id="btnAutoDetect" type="button" onclick="autoDetectMethods()" class="inline-flex items-center gap-1.5 px-3.5 py-2.5 rounded-lg text-xs font-medium bg-cyan-950/70 hover:bg-cyan-900/70 border border-cyan-500/35 text-cyan-200 disabled:opacity-60 disabled:cursor-not-allowed transition">
+          <button id="btnAutoDetect" type="button" onclick="autoDetectMethods()" class="btn-neutral inline-flex items-center gap-1.5 px-3 py-2 rounded-lg text-xs font-medium disabled:opacity-60 disabled:cursor-not-allowed transition">
             <svg id="detectIcon" class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
             <span id="detectLabel">Auto Detect</span>
           </button>
-          <button type="button" onclick="toggleSpecUrlRow()" class="inline-flex items-center gap-1 px-2.5 py-2.5 rounded-lg text-[11px] font-medium bg-slate-900/80 hover:bg-slate-800 border border-slate-700/80 text-slate-400 hover:text-slate-200 transition" title="Optional OpenAPI / Swagger spec URL">
+          <button type="button" onclick="toggleSpecUrlRow()" class="btn-neutral inline-flex items-center gap-1 px-2.5 py-2 rounded-lg text-[11px] font-medium transition" title="Optional OpenAPI / Swagger spec URL">
             Spec URL
           </button>
-          <button type="button" onclick="copyPythonExample()" class="inline-flex items-center gap-1.5 px-3.5 py-2.5 rounded-lg text-xs font-medium bg-slate-800/90 hover:bg-slate-700 border border-slate-700 text-slate-200 transition">
-            <svg class="w-3.5 h-3.5 text-cyan-300" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>
-            Copy Python Example
+          <button type="button" onclick="copyPythonExample()" class="btn-neutral inline-flex items-center gap-1.5 px-3 py-2 rounded-lg text-xs font-medium transition">
+            <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>
+            Copy Python
           </button>
-          <button type="button" onclick="copyCliCommand()" class="inline-flex items-center gap-1.5 px-3.5 py-2.5 rounded-lg text-xs font-medium bg-slate-800/90 hover:bg-slate-700 border border-slate-700 text-slate-200 transition">
-            <svg class="w-3.5 h-3.5 text-emerald-300" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="4 17 10 11 4 5"/><line x1="12" y1="19" x2="20" y2="19"/></svg>
-            Copy CLI Command
+          <button type="button" onclick="copyCliCommand()" class="btn-neutral inline-flex items-center gap-1.5 px-3 py-2 rounded-lg text-xs font-medium transition">
+            <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="4 17 10 11 4 5"/><line x1="12" y1="19" x2="20" y2="19"/></svg>
+            Copy CLI
           </button>
+          <label class="inline-flex items-center gap-1.5 px-2.5 py-2 rounded-lg text-[11px] font-medium cursor-pointer select-none" style="color:var(--text-secondary)" title="Automatically open a recovered HTTP/HTTPS URL once in a new tab after confirmed healing (2xx)">
+            <input id="autoOpenOnHealChk" type="checkbox" onchange="onAutoOpenToggle()" class="rounded cursor-pointer" style="accent-color:var(--accent-2)" />
+            <span>Auto-open on heal</span>
+          </label>
         </div>
         <span id="lastRequestSummaryPill" class="hidden text-[11px] font-mono-tech px-3 py-1.5 rounded-lg border border-slate-700 bg-slate-900/90 text-slate-200"></span>
       </div>
@@ -489,6 +839,37 @@
           <span id="respTimingMeta" class="text-[11px] font-mono-tech text-slate-400"></span>
         </div>
         <pre id="respPayloadPreview" class="font-mono-tech text-[11px] text-slate-300 bg-[#040914] border border-slate-800/90 rounded-lg p-3 max-h-36 overflow-auto thin-scroll m-0 whitespace-pre-wrap break-all"></pre>
+        <!-- Casual Recovered / Working URL Action Bar -->
+        <div id="respOpenUrlBar" class="hidden rounded-lg border px-3 py-2 flex flex-col sm:flex-row sm:items-center justify-between gap-2 text-[11px]" style="background:var(--ok-bg);border-color:var(--ok-border);color:var(--ok-fg)">
+          <div class="min-w-0">
+            <span id="respOpenUrlText" class="font-medium"></span>
+            <span class="opacity-80"> — note: API endpoints may display JSON/text rather than a webpage.</span>
+          </div>
+          <a id="respOpenUrlBtn" href="#" target="_blank" rel="noopener noreferrer" class="btn-neutral shrink-0 inline-flex items-center gap-1 px-2.5 py-1 rounded-md text-[11px] font-semibold">
+            Open Recovered URL ↗
+          </a>
+        </div>
+        <!-- Latency Breakdown Bar (measured real pipeline durations) -->
+        <div id="latencyBreakdown" class="hidden pt-1 space-y-1.5">
+          <div class="flex items-center justify-between text-[10px] font-mono-tech" style="color:var(--text-muted)">
+            <span>LATENCY BREAKDOWN</span>
+            <span id="latBreakText">—</span>
+          </div>
+          <div class="w-full h-2 rounded-full overflow-hidden flex" style="background:var(--border)">
+            <div id="latBarTransport" style="height:100%;background:#1d4ed8;width:0%"></div>
+            <div id="latBarBackoff" style="height:100%;background:#d97706;width:0%"></div>
+            <div id="latBarOverhead" style="height:100%;background:#047857;width:0%"></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- RECENT REQUEST HISTORY STRIP (CLICK TO INSPECT & REPLAY) -->
+      <div id="recentHistoryWrap" class="hidden pt-2 border-t space-y-2" style="border-color:var(--border)">
+        <div class="flex items-center justify-between">
+          <span class="text-[11px] font-semibold uppercase tracking-wider" style="color:var(--text-muted)">Recent Requests (Click to Inspect / Replay)</span>
+          <span id="recentHistoryCount" class="text-[10px] font-mono-tech" style="color:var(--text-muted)"></span>
+        </div>
+        <div id="recentHistoryList" class="flex flex-wrap gap-1.5"></div>
       </div>
     </section>
 
@@ -512,6 +893,8 @@
         </div>
       </div>
 
+      <!-- PIPELINE ARCHITECTURAL DOT CANVAS -->
+      <div class="pipeline-stage-surface space-y-5">
       <!-- PRIMARY FLOW -->
       <div class="space-y-2.5">
         <div class="flex items-center justify-between">
@@ -522,12 +905,13 @@
       </div>
 
       <!-- CONDITIONAL RECOVERY FLOW -->
-      <div class="space-y-2.5 pt-2 border-t border-slate-800/70">
+      <div class="space-y-2.5 pt-3 border-t" style="border-color:var(--border)">
         <div class="flex items-center justify-between gap-2 flex-wrap">
           <span class="text-[11px] font-semibold uppercase tracking-wider text-amber-300">Conditional Recovery Path</span>
           <span id="recoveryPathHint" class="text-[11px] text-slate-400">Activates only when errors, retries, rate limits, failover, or fallbacks occur.</span>
         </div>
         <div id="recoveryPipelineRow" class="flex flex-col lg:flex-row lg:items-stretch gap-2"></div>
+      </div>
       </div>
 
       <!-- CLICK-TO-INSPECT STAGE DETAILS -->
@@ -594,12 +978,19 @@
 
       <!-- CIRCUIT BREAKER CONTROL CENTER (5 COLS) -->
       <section class="xl:col-span-5 glass-panel rounded-2xl p-5 sm:p-6 space-y-4">
-        <div class="flex flex-wrap items-center justify-between gap-2 border-b border-slate-800/80 pb-3">
+        <div class="flex items-center justify-between gap-3 border-b pb-3" style="border-color:var(--border)">
           <div>
             <h2 class="text-sm sm:text-base font-bold text-white">Circuit Breaker Control Center</h2>
             <p class="text-xs text-slate-400">Thread-safe <code class="font-mono-tech">CLOSED → OPEN → HALF_OPEN</code> state machine.</p>
           </div>
-          <span id="cbCooldownBadge" class="font-mono-tech text-[11px] font-semibold px-2.5 py-1 rounded-full bg-slate-800 border border-slate-700 text-slate-300">Cooldown: —</span>
+          <div class="flex items-center gap-2.5 shrink-0">
+            <svg id="cbGaugeSvg" width="40" height="40" viewBox="0 0 40 40" class="shrink-0" aria-hidden="true">
+              <circle cx="20" cy="20" r="15" fill="none" stroke="var(--border)" stroke-width="4" />
+              <circle id="cbGaugeArc" cx="20" cy="20" r="15" fill="none" stroke="#10b981" stroke-width="4" stroke-linecap="round" stroke-dasharray="94.25" stroke-dashoffset="94.25" transform="rotate(-90 20 20)" />
+              <text id="cbGaugeText" x="20" y="23.5" text-anchor="middle" font-size="9.5" font-weight="700" font-family="JetBrains Mono, monospace" fill="var(--text-primary)">0/5</text>
+            </svg>
+            <span id="cbCooldownBadge" class="font-mono-tech text-[11px] font-semibold px-2.5 py-1 rounded-full bg-slate-800 border border-slate-700 text-slate-300">Cooldown: —</span>
+          </div>
         </div>
 
         <!-- STATE STEPPER -->
@@ -851,7 +1242,50 @@
     let cooldownTimer = null;
     let pollTimer = null;
     let methodDetectionState = { status: "idle", methods: [], source: "Manual Selection", source_code: "manual", url: null, warning: null, reason: null, isManualOverride: true };
+    let lastAutoOpenedKey = null;
     const ALL_HTTP_METHODS = ["GET", "POST", "PUT", "PATCH", "DELETE", "HEAD", "OPTIONS"];
+
+    function getAutoOpenPref() {
+      try {
+        const v = localStorage.getItem("mesh_auto_open_on_heal");
+        return v === null ? true : v === "true";
+      } catch { return true; }
+    }
+
+    function onAutoOpenToggle() {
+      const checked = document.getElementById("autoOpenOnHealChk").checked;
+      try { localStorage.setItem("mesh_auto_open_on_heal", String(checked)); } catch {}
+      showToast(checked ? "Auto-open after healing enabled" : "Auto-open after healing disabled (manual button still shown)", "info");
+    }
+
+    function safeHttpUrl(raw) {
+      if (!raw) return null;
+      try {
+        const u = new URL(String(raw));
+        return (u.protocol === "http:" || u.protocol === "https:") ? u.href : null;
+      } catch { return null; }
+    }
+
+    function maybeOpenRecoveredUrl(lastResp) {
+      if (!lastResp) return { attempted: false, opened: false, blocked: false, url: null };
+      const safeUrl = safeHttpUrl(lastResp.url);
+      const isOk2xx = typeof lastResp.status_code === "number" && lastResp.status_code >= 200 && lastResp.status_code < 300;
+      const isHealed = lastResp.outcome === "auto_healed" && !lastResp.degraded && isOk2xx;
+      if (!safeUrl || !isHealed) return { attempted: false, opened: false, blocked: false, url: safeUrl };
+      if (!getAutoOpenPref()) return { attempted: false, opened: false, blocked: false, url: safeUrl };
+
+      const key = lastResp.request_id || `${safeUrl}|${lastResp.timestamp || ""}`;
+      if (lastAutoOpenedKey === key) return { attempted: false, opened: false, blocked: false, url: safeUrl };
+      lastAutoOpenedKey = key;
+
+      const win = window.open(safeUrl, "_blank", "noopener,noreferrer");
+      if (win) {
+        showToast("Recovered URL opened in a new tab", "success");
+        return { attempted: true, opened: true, blocked: false, url: safeUrl };
+      }
+      showToast("Popup blocked — click 'Open Recovered URL ↗' below", "warning");
+      return { attempted: true, opened: false, blocked: true, url: safeUrl };
+    }
 
     // Standalone client-side state (used strictly if Python backend is unreachable)
     const localState = {
@@ -1229,8 +1663,15 @@
           const data = await resp.json();
           if (!resp.ok) throw new Error(data.error || `HTTP ${resp.status}`);
           renderSnapshot(data);
-          const out = data.last_response && data.last_response.outcome;
-          showToast(`Request finished: ${out ? out.toUpperCase() : "DONE"}`, out === "error" ? "error" : (out === "fallback" ? "warning" : "success"));
+          const lr = data.last_response;
+          const out = lr && lr.outcome;
+          const openRes = maybeOpenRecoveredUrl(lr);
+          if (!openRes.attempted) {
+            showToast(`Request finished: ${out ? out.toUpperCase() : "DONE"}`, out === "error" ? "error" : (out === "fallback" ? "warning" : "success"));
+          } else if (openRes.blocked) {
+            const noteEl = document.getElementById("respOpenUrlText");
+            if (noteEl) noteEl.textContent = `Recovered (HTTP ${lr.status_code}) — popup blocked by browser, click to open`;
+          }
         } else {
           await runStandaloneFetch(url, method, max_attempts, timeout_s);
         }
@@ -1255,9 +1696,15 @@
           if (!resp.ok) throw new Error(data.error || `HTTP ${resp.status}`);
           renderSnapshot(data);
           const r = data.last_response;
+          const openRes = maybeOpenRecoveredUrl(r);
           simNote.classList.remove("hidden");
           simNote.innerHTML = `<span class="sim-badge mr-1.5">SIMULATED</span><strong class="text-white">${escapeHtml(scenario)}</strong> → <span class="font-mono-tech text-cyan-300">${escapeHtml(r.outcome.toUpperCase())}</span> | HTTP ${r.status_code ?? "—"} | ${r.attempts} attempt(s), ${r.retries} retry(s) in ${r.pipeline_ms} ms | Breaker: <strong class="font-mono-tech">${escapeHtml(data.circuit_breaker.state)}</strong>`;
-          showToast(`Simulation "${scenario}" → ${r.outcome.toUpperCase()}`, r.outcome === "error" ? "error" : (r.outcome === "fallback" ? "warning" : "success"));
+          if (!openRes.attempted) {
+            showToast(`Simulation "${scenario}" → ${r.outcome.toUpperCase()}`, r.outcome === "error" ? "error" : (r.outcome === "fallback" ? "warning" : "success"));
+          } else if (openRes.blocked) {
+            const noteEl = document.getElementById("respOpenUrlText");
+            if (noteEl) noteEl.textContent = `Recovered (HTTP ${r.status_code}) — popup blocked by browser, click to open`;
+          }
         } else {
           runStandaloneSimulation(scenario);
           const r = localState.lastResponse;
@@ -1480,6 +1927,9 @@
       renderLastResponse(snap.last_response);
       renderEvents(snap.events);
       renderCharts(snap.history, snap.kpis, snap.topology);
+      renderOnboarding(snap.kpis);
+      renderLatencyBreakdown(snap.last_pipeline, snap.last_response);
+      renderRecentHistory(snap.history);
     }
 
     function renderHeader(meta) {
@@ -1490,33 +1940,40 @@
       const bDot = document.getElementById("backendDot");
       const bText = document.getElementById("backendText");
       const bBadge = document.getElementById("backendBadge");
+      const isDark = document.documentElement.getAttribute("data-theme") === "dark";
       if (meta.backend_connected) {
-        bDot.className = "w-2 h-2 rounded-full bg-emerald-400 active-pulse";
+        bDot.className = "w-1.5 h-1.5 rounded-full bg-emerald-500 active-pulse";
         bText.textContent = "Backend: Live SDK";
-        bBadge.className = "inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[11px] font-medium border border-emerald-500/35 bg-emerald-500/10 text-emerald-200";
+        bBadge.style.cssText = `background:var(--ok-bg);border-color:var(--ok-border);color:var(--ok-fg);`;
+        bBadge.className = "inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-md text-[11px] font-medium border";
         document.getElementById("navWorkflowBuilder").classList.remove("hidden");
       } else {
-        bDot.className = "w-2 h-2 rounded-full bg-amber-400";
+        bDot.className = "w-1.5 h-1.5 rounded-full bg-amber-500";
         bText.textContent = "Standalone Mode";
-        bBadge.className = "inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[11px] font-medium border border-amber-500/35 bg-amber-500/10 text-amber-200";
+        bBadge.style.cssText = `background:var(--warn-bg);border-color:var(--warn-border);color:var(--warn-fg);`;
+        bBadge.className = "inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-md text-[11px] font-medium border";
         document.getElementById("navWorkflowBuilder").classList.add("hidden");
       }
 
       const health = meta.system_health || "Idle";
-      const hStyles = {
-        Idle: ["border-slate-700 bg-slate-800/70 text-slate-300", "bg-slate-400"],
-        Healthy: ["border-emerald-500/40 bg-emerald-500/12 text-emerald-200", "bg-emerald-400 active-pulse"],
-        Degraded: ["border-amber-500/40 bg-amber-500/12 text-amber-200", "bg-amber-400"],
-        Open: ["border-rose-500/45 bg-rose-500/15 text-rose-200", "bg-rose-500"]
-      }[health] || ["border-slate-700 bg-slate-800/70 text-slate-300", "bg-slate-400"];
+      const hMap = {
+        Idle: ["var(--bg-subtle)", "var(--border)", "var(--text-secondary)", "bg-slate-400"],
+        Healthy: ["var(--ok-bg)", "var(--ok-border)", "var(--ok-fg)", "bg-emerald-500 active-pulse"],
+        Degraded: ["var(--warn-bg)", "var(--warn-border)", "var(--warn-fg)", "bg-amber-500"],
+        Open: ["var(--err-bg)", "var(--err-border)", "var(--err-fg)", "bg-rose-500"]
+      }[health] || ["var(--bg-subtle)", "var(--border)", "var(--text-secondary)", "bg-slate-400"];
 
-      document.getElementById("healthBadge").className = `hidden lg:inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[11px] font-semibold border ${hStyles[0]}`;
-      document.getElementById("healthDot").className = `w-2 h-2 rounded-full ${hStyles[1]}`;
+      const hb = document.getElementById("healthBadge");
+      hb.style.cssText = `background:${hMap[0]};border-color:${hMap[1]};color:${hMap[2]};`;
+      hb.className = "hidden lg:inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-md text-[11px] font-semibold border";
+      document.getElementById("healthDot").className = `w-1.5 h-1.5 rounded-full ${hMap[3]}`;
       document.getElementById("healthText").textContent = health;
 
       const mob = document.getElementById("healthBadgeMobile");
-      mob.className = `lg:hidden inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[11px] font-semibold border shrink-0 ${hStyles[0]}`;
-      mob.innerHTML = `<span class="w-2 h-2 rounded-full ${hStyles[1]}"></span><span>${escapeHtml(health)}</span>`;
+      mob.style.cssText = `background:${hMap[0]};border-color:${hMap[1]};color:${hMap[2]};`;
+      mob.className = "lg:hidden inline-flex items-center gap-1.5 px-2 py-1 rounded-md text-[11px] font-semibold border shrink-0";
+      mob.innerHTML = `<span class="w-1.5 h-1.5 rounded-full ${hMap[3]}"></span><span>${escapeHtml(health)}</span>`;
+      syncThemeIcon(isDark);
     }
 
     function renderKPIs(k) {
@@ -1563,6 +2020,28 @@
       document.getElementById("respStatusMeta").textContent = `${r.method} ${r.url} → HTTP ${r.status_code ?? "—"}`;
       document.getElementById("respTimingMeta").textContent = `${r.attempts} attempt(s) • ${r.retries} retry(s) • ${r.pipeline_ms} ms`;
       document.getElementById("respPayloadPreview").textContent = r.payload_preview || r.error || "(empty response body)";
+
+      // Show clean Open Recovered URL / Open URL action strictly for valid HTTP/HTTPS 2xx responses
+      const openBar = document.getElementById("respOpenUrlBar");
+      const openBtn = document.getElementById("respOpenUrlBtn");
+      const openTxt = document.getElementById("respOpenUrlText");
+      const safeUrl = safeHttpUrl(r.url);
+      const isOk2xx = typeof r.status_code === "number" && r.status_code >= 200 && r.status_code < 300;
+      if (safeUrl && isOk2xx && !r.degraded && (r.outcome === "auto_healed" || r.outcome === "success")) {
+        openBtn.href = safeUrl;
+        if (r.outcome === "auto_healed") {
+          openBtn.textContent = "Open Recovered URL ↗";
+          openTxt.textContent = `Healed after ${r.retries} retry(s) (HTTP ${r.status_code}) — ${safeUrl}`;
+          openBar.style.cssText = "background:var(--ok-bg);border-color:var(--ok-border);color:var(--ok-fg)";
+        } else {
+          openBtn.textContent = "Open URL ↗";
+          openTxt.textContent = `HTTP ${r.status_code} OK — ${safeUrl}`;
+          openBar.style.cssText = "background:var(--bg-subtle);border-color:var(--border);color:var(--text-secondary)";
+        }
+        openBar.classList.remove("hidden");
+      } else {
+        openBar.classList.add("hidden");
+      }
     }
 
     function nodeStyleMap(status) {
@@ -1589,7 +2068,8 @@
         btn.innerHTML = `
           <div class="flex items-center justify-between gap-1.5">
             <span class="inline-flex items-center gap-1.5 text-[10px] font-mono-tech font-bold uppercase ${st.text}">
-              <span class="w-2 h-2 rounded-full ${st.dot}"></span>${st.label}
+              <span class="w-4 h-4 rounded flex items-center justify-center text-[9px] font-bold" style="background:var(--bg-subtle);color:var(--text-muted);border:1px solid var(--border)">0${idx + 1}</span>
+              <span class="w-1.5 h-1.5 rounded-full ${st.dot}"></span>${st.label}
             </span>
             <span class="text-[10px] font-mono-tech text-slate-400">${dur}</span>
           </div>
@@ -1712,6 +2192,18 @@
       });
 
       document.getElementById("cbFailures").textContent = `${cb.window_failures ?? 0} / ${cb.failure_threshold}`;
+      // Update live SVG threshold gauge ring
+      const gArc = document.getElementById("cbGaugeArc");
+      const gTxt = document.getElementById("cbGaugeText");
+      if (gArc && gTxt) {
+        const fails = cb.window_failures ?? 0;
+        const thresh = Math.max(1, cb.failure_threshold || 5);
+        const frac = Math.min(1, fails / thresh);
+        const circ = 94.25;
+        gArc.setAttribute("stroke-dashoffset", (circ * (1 - frac)).toFixed(2));
+        gArc.setAttribute("stroke", cb.state === "OPEN" ? "#e11d48" : (cb.state === "HALF_OPEN" ? "#d97706" : (frac > 0 ? "#f59e0b" : "#10b981")));
+        gTxt.textContent = `${fails}/${thresh}`;
+      }
       document.getElementById("cbWindow").textContent = String(cb.window_size ?? 10);
       document.getElementById("cbTimeout").textContent = `${cb.recovery_timeout_s ?? 10}s`;
       document.getElementById("cbCooldownBadge").textContent = cb.state === "OPEN" ? `Cooldown: ${cb.cooldown_remaining_s}s` : "Cooldown: —";
@@ -1781,7 +2273,17 @@
       return `<div class="text-center space-y-1.5"><div class="w-8 h-8 mx-auto rounded-full border border-slate-800 bg-slate-900/80 flex items-center justify-center text-slate-600"><svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M3 3v18h18"/><path d="M7 14l4-4 3 3 5-6"/></svg></div><div class="text-[11px] text-slate-500">${escapeHtml(msg)}</div></div>`;
     }
 
+    function themeChartColors() {
+      const cs = getComputedStyle(document.documentElement);
+      return {
+        grid: cs.getPropertyValue("--chart-grid").trim() || "#e5e7eb",
+        label: cs.getPropertyValue("--chart-label").trim() || "#6b7280",
+        text: cs.getPropertyValue("--chart-text").trim() || "#111827",
+      };
+    }
+
     function renderCharts(history, kpis, topology) {
+      const tc = themeChartColors();
       const h = history || [];
       document.getElementById("analyticsCount").textContent = `${h.length} data point${h.length === 1 ? "" : "s"}`;
 
@@ -1800,7 +2302,7 @@
       const outcomeColor = { success: "#10b981", auto_healed: "#22d3ee", fallback: "#d946ef", error: "#f43f5e" };
       document.getElementById("chartVolume").innerHTML = `
         <svg viewBox="0 0 ${w} ${ht}" class="w-full h-full">
-          <line x1="${pad}" y1="${ht - pad}" x2="${w - pad}" y2="${ht - pad}" stroke="#1e293b" stroke-width="1"/>
+          <line x1="${pad}" y1="${ht - pad}" x2="${w - pad}" y2="${ht - pad}" stroke="${tc.grid}" stroke-width="1"/>
           ${slice.map((d, i) => {
             const x = pad + i * ((w - pad * 2) / slice.length) + 2;
             const barH = 26 + (d.retries + 1) * 18;
@@ -1827,7 +2329,7 @@
       }).join("");
       document.getElementById("chartOutcomes").innerHTML = `
         <div class="flex items-center justify-center gap-4 w-full">
-          <svg viewBox="0 0 130 130" class="w-32 h-32 shrink-0">${segs}<text x="65" y="69" text-anchor="middle" fill="#f8fafc" font-size="16" font-weight="700" font-family="monospace">${kpis.total_requests}</text></svg>
+          <svg viewBox="0 0 130 130" class="w-32 h-32 shrink-0">${segs}<text x="65" y="69" text-anchor="middle" fill="${tc.text}" font-size="16" font-weight="700" font-family="monospace">${kpis.total_requests}</text></svg>
           <div class="space-y-1.5 text-[11px]">${counts.map(c => `<div class="flex items-center gap-2"><span class="w-2.5 h-2.5 rounded-sm shrink-0" style="background:${c.color}"></span><span class="text-slate-300">${c.label}</span><span class="font-mono-tech text-slate-400 ml-auto">${c.val}</span></div>`).join("")}</div>
         </div>`;
 
@@ -1843,18 +2345,18 @@
       document.getElementById("chartLatency").innerHTML = `
         <svg viewBox="0 0 ${w} ${ht}" class="w-full h-full">
           <defs><linearGradient id="latGrad" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#22d3ee" stop-opacity="0.35"/><stop offset="100%" stop-color="#22d3ee" stop-opacity="0"/></linearGradient></defs>
-          <line x1="${pad}" y1="${ht - pad}" x2="${w - pad}" y2="${ht - pad}" stroke="#1e293b"/>
-          <text x="${pad}" y="12" fill="#64748b" font-size="9" font-family="monospace">${maxLat.toFixed(0)} ms</text>
-          ${slice.length > 1 ? `<path d="${areaPath}" fill="url(#latGrad)"/><path d="${linePath}" fill="none" stroke="#22d3ee" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>` : ""}
-          ${pts.map((p, i) => `<circle cx="${p[0].toFixed(1)}" cy="${p[1].toFixed(1)}" r="3.2" fill="#22d3ee"><title>#${slice[i].seq}: ${slice[i].pipeline_ms} ms</title></circle>`).join("")}
+          <line x1="${pad}" y1="${ht - pad}" x2="${w - pad}" y2="${ht - pad}" stroke="${tc.grid}"/>
+          <text x="${pad}" y="12" fill="${tc.label}" font-size="9" font-family="monospace">${maxLat.toFixed(0)} ms</text>
+          ${slice.length > 1 ? `<path d="${areaPath}" fill="url(#latGrad)"/><path d="${linePath}" fill="none" stroke="#1d4ed8" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>` : ""}
+          ${pts.map((p, i) => `<circle cx="${p[0].toFixed(1)}" cy="${p[1].toFixed(1)}" r="3.2" fill="#1d4ed8"><title>#${slice[i].seq}: ${slice[i].pipeline_ms} ms</title></circle>`).join("")}
         </svg>`;
 
       // 4. Retry frequency bars
       const maxRet = Math.max(2, ...slice.map(d => d.retries || 0));
       document.getElementById("chartRetries").innerHTML = `
         <svg viewBox="0 0 ${w} ${ht}" class="w-full h-full">
-          <line x1="${pad}" y1="${ht - pad}" x2="${w - pad}" y2="${ht - pad}" stroke="#1e293b"/>
-          <text x="${pad}" y="12" fill="#64748b" font-size="9" font-family="monospace">max ${maxRet}</text>
+          <line x1="${pad}" y1="${ht - pad}" x2="${w - pad}" y2="${ht - pad}" stroke="${tc.grid}"/>
+          <text x="${pad}" y="12" fill="${tc.label}" font-size="9" font-family="monospace">max ${maxRet}</text>
           ${slice.map((d, i) => {
             const x = pad + i * ((w - pad * 2) / slice.length) + 2;
             const barH = ((d.retries || 0) / maxRet) * (ht - pad * 2);
@@ -1871,8 +2373,8 @@
       const rLine = rPts.map((p, i) => `${i === 0 ? "M" : "L"}${p[0].toFixed(1)},${p[1].toFixed(1)}`).join(" ");
       document.getElementById("chartRecoveries").innerHTML = `
         <svg viewBox="0 0 ${w} ${ht}" class="w-full h-full">
-          <line x1="${pad}" y1="${ht - pad}" x2="${w - pad}" y2="${ht - pad}" stroke="#1e293b"/>
-          <text x="${pad}" y="12" fill="#64748b" font-size="9" font-family="monospace">${cum} total</text>
+          <line x1="${pad}" y1="${ht - pad}" x2="${w - pad}" y2="${ht - pad}" stroke="${tc.grid}"/>
+          <text x="${pad}" y="12" fill="${tc.label}" font-size="9" font-family="monospace">${cum} total</text>
           ${slice.length > 1 ? `<path d="${rLine}" fill="none" stroke="#14b8a6" stroke-width="2.2" stroke-linecap="round"/>` : ""}
           ${rPts.map((p, i) => `<circle cx="${p[0].toFixed(1)}" cy="${p[1].toFixed(1)}" r="3.2" fill="#14b8a6"><title>After #${slice[i].seq}: ${recSeries[i]} recovered</title></circle>`).join("")}
         </svg>`;
@@ -1901,7 +2403,152 @@
       a.classList.add("active");
     }));
 
+    // ── Human-Crafted UX Extras: Theme Toggle, Export, History Drawer, Latency Bar, Shortcuts ──
+    function syncThemeIcon(isDark) {
+      document.getElementById("themeIconSun").classList.toggle("hidden", !isDark);
+      document.getElementById("themeIconMoon").classList.toggle("hidden", isDark);
+      document.getElementById("themeToggleLabel").textContent = isDark ? "Light" : "Dark";
+    }
+
+    function toggleTheme() {
+      const cur = document.documentElement.getAttribute("data-theme") === "dark" ? "dark" : "light";
+      const next = cur === "dark" ? "light" : "dark";
+      document.documentElement.setAttribute("data-theme", next);
+      try { localStorage.setItem("mesh_ui_theme", next); } catch {}
+      syncThemeIcon(next === "dark");
+      if (appState) {
+        renderHeader(appState.meta);
+        renderCharts(appState.history, appState.kpis, appState.topology);
+      }
+      showToast(`Switched to ${next === "dark" ? "Matte Graphite Dark" : "Clean Studio Light"}`, "info");
+    }
+
+    function renderOnboarding(kpis) {
+      const el = document.getElementById("onboardingStrip");
+      if (!el) return;
+      el.classList.toggle("hidden", Boolean(kpis && kpis.total_requests > 0));
+    }
+
+    function renderLatencyBreakdown(pipeline, lastResp) {
+      const wrap = document.getElementById("latencyBreakdown");
+      if (!wrap || !lastResp) { if (wrap) wrap.classList.add("hidden"); return; }
+      const total = Number(lastResp.pipeline_ms || 0);
+      if (!total) { wrap.classList.add("hidden"); return; }
+      let transport = 0, backoff = 0;
+      if (pipeline && pipeline.primary_nodes) {
+        const tn = pipeline.primary_nodes.find(n => n.id === "transport");
+        if (tn && tn.duration_ms) transport = Number(tn.duration_ms);
+      }
+      if (pipeline && pipeline.recovery_nodes) {
+        const bn = pipeline.recovery_nodes.find(n => n.id === "backoff_jitter");
+        const rn = pipeline.recovery_nodes.find(n => n.id === "rate_limit");
+        backoff = Number((bn && bn.duration_ms) || 0) + Number((rn && rn.duration_ms) || 0);
+      }
+      if (transport === 0 && backoff === 0) transport = total;
+      const overhead = Math.max(0, +(total - transport - backoff).toFixed(2));
+      const sum = Math.max(total, transport + backoff + overhead, 0.01);
+      document.getElementById("latBarTransport").style.width = `${Math.min(100, (transport / sum) * 100).toFixed(1)}%`;
+      document.getElementById("latBarBackoff").style.width = `${Math.min(100, (backoff / sum) * 100).toFixed(1)}%`;
+      document.getElementById("latBarOverhead").style.width = `${Math.min(100, (overhead / sum) * 100).toFixed(1)}%`;
+      document.getElementById("latBreakText").textContent = `Transport ${transport.toFixed(1)} ms • Backoff ${backoff.toFixed(1)} ms • Overhead ${overhead.toFixed(1)} ms`;
+      wrap.classList.remove("hidden");
+    }
+
+    function renderRecentHistory(history) {
+      const wrap = document.getElementById("recentHistoryWrap");
+      const list = document.getElementById("recentHistoryList");
+      const cnt = document.getElementById("recentHistoryCount");
+      if (!wrap || !list) return;
+      if (!history || !history.length) { wrap.classList.add("hidden"); return; }
+      wrap.classList.remove("hidden");
+      cnt.textContent = `${history.length} total`;
+      list.innerHTML = history.slice(-8).reverse().map((item, idx) => {
+        const dot = item.outcome === "error" ? "bg-rose-500" : (item.outcome === "fallback" ? "bg-amber-500" : (item.outcome === "auto_healed" ? "bg-sky-500" : "bg-emerald-500"));
+        const shortUrl = String(item.url || "").replace(/^https?:\/\//, "").slice(0, 28);
+        return `<button type="button" onclick="openDetailBySeq(${item.seq})" class="btn-neutral inline-flex items-center gap-1.5 px-2 py-1 rounded-md text-[11px] font-mono-tech transition" title="${escapeHtml(item.url)}">
+          <span class="w-1.5 h-1.5 rounded-full ${dot}"></span>
+          <span>#${item.seq} ${escapeHtml(item.method)} ${escapeHtml(shortUrl)}</span>
+          <span style="color:var(--text-muted)">${item.pipeline_ms}ms</span>
+        </button>`;
+      }).join("");
+    }
+
+    function openDetailBySeq(seq) {
+      if (!appState || !appState.history) return;
+      const item = appState.history.find(h => h.seq === seq);
+      if (!item) return;
+      document.getElementById("drawerMeta").textContent = `#${item.seq} • ${fmtTime(item.timestamp)}`;
+      document.getElementById("drawerBody").innerHTML = `
+        <div class="rounded-lg border p-3 space-y-1.5 font-mono-tech text-[11px]" style="background:var(--bg-subtle);border-color:var(--border)">
+          <div><strong>Method:</strong> ${escapeHtml(item.method)}</div>
+          <div class="break-all"><strong>URL:</strong> ${escapeHtml(item.url)}</div>
+          <div><strong>Outcome:</strong> ${escapeHtml(String(item.outcome).toUpperCase())}</div>
+          <div><strong>HTTP Status:</strong> ${item.status_code ?? "—"}</div>
+          <div><strong>Retries:</strong> ${item.retries ?? 0}</div>
+          <div><strong>Duration:</strong> ${item.pipeline_ms} ms</div>
+          <div><strong>Simulated:</strong> ${item.simulated ? "Yes (SIMULATED)" : "No (Real HTTP)"}</div>
+        </div>
+        <pre class="font-mono-tech text-[11px] rounded-lg border p-3 overflow-auto thin-scroll m-0">${escapeHtml(JSON.stringify(item, null, 2))}</pre>`;
+      const rb = document.getElementById("drawerReplayBtn");
+      rb.onclick = () => {
+        closeDetailDrawer();
+        applyPreset(item.url, item.method || "GET", Math.max(1, (item.retries || 0) + 2), 3.0);
+        sendConfiguredRequest();
+      };
+      document.getElementById("detailDrawerWrap").classList.remove("hidden");
+    }
+
+    function closeDetailDrawer() {
+      document.getElementById("detailDrawerWrap").classList.add("hidden");
+    }
+
+    function downloadFile(filename, content, mime) {
+      const blob = new Blob([content], { type: mime });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = filename;
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+      setTimeout(() => URL.revokeObjectURL(url), 500);
+    }
+
+    function exportSessionJson() {
+      if (!appState) { showToast("No session data to export yet", "warning"); return; }
+      downloadFile(`resilience-report-${Date.now()}.json`, JSON.stringify(appState, null, 2), "application/json");
+      showToast("Session report exported (JSON)", "success");
+    }
+
+    function exportSessionCsv() {
+      const h = (appState && appState.history) || [];
+      if (!h.length) { showToast("Run at least one request before exporting CSV", "warning"); return; }
+      const cols = ["seq", "timestamp", "method", "url", "outcome", "status_code", "retries", "pipeline_ms", "simulated"];
+      const esc = v => `"${String(v ?? "").replace(/"/g, '""')}"`;
+      const csv = [cols.join(","), ...h.map(row => cols.map(c => esc(row[c])).join(","))].join("\n");
+      downloadFile(`resilience-history-${Date.now()}.csv`, csv, "text/csv;charset=utf-8");
+      showToast("Request history exported (CSV)", "success");
+    }
+
+    // Keyboard shortcuts: Ctrl+Enter = Send, Ctrl+K = Focus URL, Esc = Close drawer
+    document.addEventListener("keydown", (e) => {
+      if ((e.ctrlKey || e.metaKey) && e.key === "Enter") {
+        e.preventDefault();
+        sendConfiguredRequest();
+      } else if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === "k") {
+        e.preventDefault();
+        const input = document.getElementById("reqUrl");
+        input.focus();
+        input.select();
+      } else if (e.key === "Escape") {
+        closeDetailDrawer();
+      }
+    });
+
     // Boot
+    syncThemeIcon(document.documentElement.getAttribute("data-theme") === "dark");
+    const aoChk = document.getElementById("autoOpenOnHealChk");
+    if (aoChk) aoChk.checked = getAutoOpenPref();
     updateCodeSnippets();
     renderPipeline(null);
     initConnection();

@@ -279,7 +279,16 @@ class ControlCenterState:
         self.last_detection: dict[str, Any] | None = None
 
         # Shared primary circuit breaker / health client for live state
-        self._inner_transport = HTTPXTransport(verify_ssl=True)
+        self._inner_transport = HTTPXTransport(
+            verify_ssl=True,
+            default_headers={
+                "User-Agent": (
+                    f"SelfHealingAPIMesh/{PACKAGE_VERSION} "
+                    "(+https://github.com/naveenkrishna-114/self-healing-api)"
+                ),
+                "Accept": "*/*",
+            },
+        )
         self._recording_transport = RecordingTransport(self._inner_transport, self, self.masker)
         self.client = self._build_client(
             endpoints=(self.base_url,),
